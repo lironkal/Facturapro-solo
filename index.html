@@ -331,6 +331,15 @@ const SUPABASE_KEY='sb_publishable_WPpOH1UEWHoBpzRs9vpkQA_gkAEqhVq';
 const STRIPE_LINK='https://buy.stripe.com/14A8wHfImevTdMvauP1kA00';
 // Lien annuel : 79 CHF/an
 const STRIPE_LINK_ANNUAL='https://buy.stripe.com/cNi7sD3ZE73r9wf1Yj1kA03';
+// 🔧 PORTAIL CLIENT STRIPE (gestion / annulation de l'abonnement Solo) :
+// 1. Dans Stripe : Paramètres → Facturation → Portail client → activer le portail
+//    (autoriser l'annulation des abonnements).
+// 2. Toujours dans Stripe, copier le « lien de connexion » du portail client
+//    (il ressemble à https://billing.stripe.com/p/login/xxxxxxxx).
+// 3. Coller ce lien entre les guillemets ci-dessous, à la place du vide.
+// Tant que c'est vide, le bouton « Gérer mon abonnement » invite l'utilisateur
+// à contacter le support par email pour annuler (pas de lien mort).
+const STRIPE_CUSTOMER_PORTAL_URL='';
 const COMPANY_NAME='Votre entreprise';
 const COMPANY_ADDRESS='Adresse complète';
 const COMPANY_ZIP='1000';
@@ -360,7 +369,8 @@ let state={
   showLimitModal:false,
   lang:(function(){try{return localStorage.getItem('facturapro_lang')||'fr';}catch(e){return 'fr';}})(),
   showLegal:null,
-  search:''
+  search:'',
+  upgradeIntent:(function(){try{return localStorage.getItem('facturapro_upgrade_intent')||null;}catch(e){return null;}})()
 };
 
 const FREE_MONTHLY_LIMIT=3;
@@ -370,11 +380,83 @@ const FREE_MONTHLY_LIMIT=3;
 // client_reference_id = user_id Supabase, lu par le webhook stripe-webhook
 // pour passer profiles.plan à 'solo' automatiquement après paiement.
 function openStripe(url){
+  // 🔒 Anti double abonnement : un utilisateur déjà Solo ne repasse pas par la caisse.
+  if(state.plan==='solo'){toast(T('soloActive'));return;}
   const u=state.session&&state.session.user;
   let full=url;
   if(u&&u.email)full+=(full.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(u.email);
   if(u&&u.id)full+=(full.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(u.id);
   window.open(full,'_blank','noopener,noreferrer');
+  toast(T('paymentPending'),6000);
+  startPlanPolling();
+}
+
+/* ---------- INTENTION D'UPGRADE (landing → inscription → dashboard) ---------- */
+function setUpgradeIntent(kind){
+  state.upgradeIntent=kind;
+  try{localStorage.setItem('facturapro_upgrade_intent',kind);}catch(e){}
+}
+function clearUpgradeIntent(){
+  state.upgradeIntent=null;
+  try{localStorage.removeItem('facturapro_upgrade_intent');}catch(e){}
+}
+
+/* ---------- GESTION / ANNULATION DE L'ABONNEMENT ---------- */
+function openCustomerPortal(){
+  const url=(STRIPE_CUSTOMER_PORTAL_URL||'').trim();
+  if(url){
+    const u=state.session&&state.session.user;
+    let full=url;
+    if(u&&u.email&&!full.includes('prefilled_email'))full+=(full.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(u.email);
+    window.open(full,'_blank','noopener,noreferrer');
+  }else{
+    // Portail pas encore configuré : message honnête plutôt qu'un lien mort.
+    toast(T('manageSubFallback').replace('{email}',CONTACT_EMAIL),8000);
+  }
+}
+
+/* ---------- RECHARGEMENT DU PLAN APRÈS PAIEMENT ---------- */
+let planPollTimer=null;
+let planPollDeadline=0;
+let planRefreshInFlight=false;
+let lastPlanRefreshAt=0;
+function stopPlanPolling(){
+  if(planPollTimer){clearInterval(planPollTimer);planPollTimer=null;}
+  planPollDeadline=0;
+}
+function startPlanPolling(){
+  stopPlanPolling();
+  // Vérifie le plan toutes les 5 s pendant 3 min après un clic d'upgrade :
+  // le webhook Stripe met en général quelques secondes à activer le Solo.
+  planPollDeadline=Date.now()+3*60*1000;
+  planPollTimer=setInterval(()=>{
+    if(!state.session||state.plan==='solo'||Date.now()>planPollDeadline){stopPlanPolling();return;}
+    refreshPlan({force:true});
+  },5000);
+}
+async function refreshPlan(opts){
+  if(!state.session||planRefreshInFlight)return;
+  const now=Date.now();
+  // Anti-rafale pour focus/visibilitychange (le polling passe en force).
+  if(!(opts&&opts.force)&&now-lastPlanRefreshAt<8000)return;
+  planRefreshInFlight=true;
+  lastPlanRefreshAt=now;
+  const prev=state.plan;
+  try{await loadPlan();}catch(e){console.error('refreshPlan error',e);}
+  planRefreshInFlight=false;
+  if(state.plan===prev)return;
+  if(state.plan==='solo'){
+    stopPlanPolling();
+    clearUpgradeIntent();
+    state.showLimitModal=false;
+    toast(T('soloWelcome'),6000);
+  }else if(prev==='solo'){
+    toast(T('soloEnded'),6000);
+  }
+  // Ne jamais re-rendre les pages avec saisie en cours (éditeur, réglages,
+  // contact) : les modifications non enregistrées seraient perdues.
+  // state.plan est déjà à jour, les gardes Solo/gratuit s'appliquent quand même.
+  if(state.page==='dashboard'||state.page==='pricing')render();
 }
 
 /* ---------- TRANSLATIONS ---------- */
@@ -442,7 +524,7 @@ const LANG={
     google:'Continuer avec Google',forgotPwLabel:'Mot de passe oublié',
     planFeatFree:['3 factures par mois','Création uniquement (édition et suppression en plan Solo)','Export PDF','TVA suisse intégrée','Stockage sécurisé'],
     planFeatSolo:['Factures illimitées','Modifier et supprimer tes factures','Relances de paiement auto (bientôt)','Export PDF premium','QR-facture Suisse native','Support prioritaire'],
-    annualLabel:'Annuel',monthlyLabel:'Mensuel',annualPrice:'79',annualPerYear:'CHF / an',annualEquiv:'soit 6.58 CHF/mois',annualSave:'Économise 29 CHF',payAnnual:'Payer annuellement',
+    annualLabel:'Annuel',monthlyLabel:'Mensuel',annualPrice:'79',annualPerYear:'CHF / an',annualEquiv:'soit 6.58 CHF/mois',annualSave:'Économise 29 CHF',payAnnual:'Payer annuellement',payMonthly:'Mensuel · 9 CHF/mois',soloActive:'✨ Plan Solo actif',manageSub:'Gérer mon abonnement',manageSubFallback:'Pour gérer ou annuler ton abonnement, écris-nous à {email} et on s\'en occupe rapidement.',soloWelcome:'🎉 Bienvenue dans le plan Solo ! Factures illimitées activées.',soloEnded:'Ton plan Solo a pris fin : tu es repassé au plan gratuit.',paymentPending:'Paiement Stripe ouvert dans un nouvel onglet. Reviens ici après le paiement, ton plan Solo s\'activera automatiquement.',intentSoloTitle:'Tu voulais passer Solo ?',intentSoloDesc:'Ton compte est prêt. Finalise ton abonnement Solo quand tu veux, sans engagement.',
     beforeItems:['😤 2h perdues','🐛 Formules cassées','😵 Mise en page qui part'],
     afterItems:['⚡ 30 secondes chrono','✓ TVA calculée auto','✓ QR facture incluse'],
     cguLink:'Conditions générales',mentionsLink:'Mentions légales',
@@ -450,13 +532,13 @@ const LANG={
     cguContent:`<h3>1. Objet du service</h3>
 <p>FacturaPro est un service de facturation en ligne destiné aux indépendants, freelances, artisans et PME établis en Suisse. Il permet la création, la gestion et l'envoi de factures conformes aux normes suisses.</p>
 <h3>2. Accès et utilisation</h3>
-<p>L'accès au service est proposé en version gratuite (3 factures/mois) ou en abonnement Solo (9 CHF/mois, factures illimitées). L'utilisateur s'engage à utiliser le service de manière licite et à ne pas porter atteinte aux droits des tiers.</p>
+<p>L'accès au service est proposé en version gratuite (3 factures/mois) ou en abonnement Solo (9 CHF/mois ou 79 CHF/an, factures illimitées). L'utilisateur s'engage à utiliser le service de manière licite et à ne pas porter atteinte aux droits des tiers.</p>
 <h3>3. Compte utilisateur</h3>
 <p>L'utilisateur est responsable de la confidentialité de ses identifiants. Toute activité réalisée depuis son compte lui est imputable. Il peut supprimer son compte à tout moment via les paramètres.</p>
 <h3>4. Protection des données (LPD)</h3>
 <p>Conformément à la Loi fédérale sur la protection des données (LPD, RS 235.1), les données personnelles collectées (nom, adresse e-mail, données de facturation) sont traitées de manière confidentielle et exclusivement aux fins du service. Elles ne sont pas transmises à des tiers sans consentement, sauf obligation légale. L'utilisateur dispose d'un droit d'accès, de rectification et de suppression de ses données en contactant contact@facturapro.ch.</p>
 <h3>5. Paiement et abonnement</h3>
-<p>L'abonnement Solo est facturé mensuellement via Stripe. Il peut être résilié à tout moment, sans préavis, depuis le tableau de bord. Aucun remboursement n'est effectué pour les périodes entamées.</p>
+<p>L'abonnement Solo est facturé via Stripe, au choix mensuellement (9 CHF/mois) ou annuellement (79 CHF/an). Les deux formules peuvent être résiliées à tout moment, sans préavis, depuis le tableau de bord (gestion de l'abonnement) ; la résiliation prend effet à la fin de la période déjà payée. Aucun remboursement n'est effectué pour les périodes entamées.</p>
 <h3>6. Responsabilité</h3>
 <p>FacturaPro met tout en œuvre pour assurer la disponibilité et la fiabilité du service. Toutefois, aucune garantie absolue ne peut être donnée quant à l'absence d'interruptions ou d'erreurs. L'utilisateur est seul responsable du contenu de ses factures et de leur conformité aux obligations légales et fiscales applicables.</p>
 <h3>7. Propriété intellectuelle</h3>
@@ -547,7 +629,7 @@ const LANG={
     google:'Mit Google fortfahren',forgotPwLabel:'Passwort zurücksetzen',
     planFeatFree:['3 Rechnungen pro Monat','Nur Erstellung (Bearbeiten & Löschen im Solo-Plan)','PDF-Export','Schweizer MwSt. integriert','Sicherer Speicher'],
     planFeatSolo:['Unbegrenzte Rechnungen','Rechnungen bearbeiten und löschen','Automatische Zahlungserinnerungen (bald)','Premium PDF-Export','Schweizer QR-Rechnung nativ','Prioritätssupport'],
-    annualLabel:'Jährlich',monthlyLabel:'Monatlich',annualPrice:'79',annualPerYear:'CHF / Jahr',annualEquiv:'das sind 6.58 CHF/Monat',annualSave:'Spare 29 CHF',payAnnual:'Jährlich zahlen',
+    annualLabel:'Jährlich',monthlyLabel:'Monatlich',annualPrice:'79',annualPerYear:'CHF / Jahr',annualEquiv:'das sind 6.58 CHF/Monat',annualSave:'Spare 29 CHF',payAnnual:'Jährlich zahlen',payMonthly:'Monatlich · 9 CHF/Monat',soloActive:'✨ Solo-Plan aktiv',manageSub:'Abonnement verwalten',manageSubFallback:'Um dein Abonnement zu verwalten oder zu kündigen, schreib uns an {email} und wir erledigen es rasch.',soloWelcome:'🎉 Willkommen im Solo-Plan! Unbegrenzte Rechnungen aktiviert.',soloEnded:'Dein Solo-Plan ist beendet: Du bist wieder im kostenlosen Plan.',paymentPending:'Stripe-Zahlung in neuem Tab geöffnet. Kehre nach der Zahlung hierher zurück, dein Solo-Plan wird automatisch aktiviert.',intentSoloTitle:'Du wolltest zu Solo wechseln?',intentSoloDesc:'Dein Konto ist bereit. Schliesse dein Solo-Abonnement ab, wann du willst, ohne Verpflichtung.',
     beforeItems:['😤 2h verloren','🐛 Defekte Formeln','😵 Layout verschoben'],
     afterItems:['⚡ 30 Sekunden','✓ MwSt. automatisch','✓ QR-Rechnung dabei'],
     cguLink:'AGB',mentionsLink:'Impressum',
@@ -555,13 +637,13 @@ const LANG={
     cguContent:`<h3>1. Gegenstand des Dienstes</h3>
 <p>FacturaPro ist ein Online-Rechnungsstellungsdienst für Selbstständige, Freelancer, Handwerker und KMU mit Sitz in der Schweiz. Er ermöglicht die Erstellung, Verwaltung und den Versand von Rechnungen gemäss den Schweizer Normen.</p>
 <h3>2. Zugang und Nutzung</h3>
-<p>Der Dienst wird in einer kostenlosen Version (3 Rechnungen/Monat) oder als Solo-Abonnement (9 CHF/Monat, unbegrenzte Rechnungen) angeboten. Der Nutzer verpflichtet sich, den Dienst rechtmässig zu nutzen und die Rechte Dritter nicht zu verletzen.</p>
+<p>Der Dienst wird in einer kostenlosen Version (3 Rechnungen/Monat) oder als Solo-Abonnement (9 CHF/Monat oder 79 CHF/Jahr, unbegrenzte Rechnungen) angeboten. Der Nutzer verpflichtet sich, den Dienst rechtmässig zu nutzen und die Rechte Dritter nicht zu verletzen.</p>
 <h3>3. Benutzerkonto</h3>
 <p>Der Nutzer ist für die Vertraulichkeit seiner Zugangsdaten verantwortlich. Alle Aktivitäten über sein Konto werden ihm zugerechnet. Er kann sein Konto jederzeit über die Einstellungen löschen.</p>
 <h3>4. Datenschutz (DSG)</h3>
 <p>Gemäss dem Bundesgesetz über den Datenschutz (DSG, SR 235.1) werden die erhobenen personenbezogenen Daten (Name, E-Mail-Adresse, Rechnungsdaten) vertraulich und ausschliesslich für den Dienst verarbeitet. Sie werden ohne Einwilligung nicht an Dritte weitergegeben, ausser bei gesetzlicher Verpflichtung. Der Nutzer hat das Recht auf Auskunft, Berichtigung und Löschung seiner Daten unter contact@facturapro.ch.</p>
 <h3>5. Zahlung und Abonnement</h3>
-<p>Das Solo-Abonnement wird monatlich über Stripe abgerechnet. Es kann jederzeit ohne Kündigungsfrist über das Dashboard gekündigt werden. Für bereits laufende Perioden erfolgt keine Rückerstattung.</p>
+<p>Das Solo-Abonnement wird über Stripe abgerechnet, wahlweise monatlich (9 CHF/Monat) oder jährlich (79 CHF/Jahr). Beide Varianten können jederzeit ohne Kündigungsfrist über das Dashboard (Abonnement verwalten) gekündigt werden; die Kündigung wird zum Ende der bereits bezahlten Periode wirksam. Für bereits laufende Perioden erfolgt keine Rückerstattung.</p>
 <h3>6. Haftung</h3>
 <p>FacturaPro bemüht sich um die Verfügbarkeit und Zuverlässigkeit des Dienstes. Eine absolute Garantie für unterbrechungsfreien Betrieb kann jedoch nicht gegeben werden. Der Nutzer ist allein verantwortlich für den Inhalt seiner Rechnungen und deren Konformität mit den geltenden rechtlichen und steuerlichen Verpflichtungen.</p>
 <h3>7. Geistiges Eigentum</h3>
@@ -652,7 +734,7 @@ const LANG={
     google:'Continue with Google',forgotPwLabel:'Forgot password',
     planFeatFree:['3 invoices per month','Creation only (edit & delete in Solo plan)','PDF export','Swiss VAT built-in','Secure storage'],
     planFeatSolo:['Unlimited invoices','Edit and delete your invoices','Automatic payment reminders (soon)','Premium PDF export','Native Swiss QR invoice','Priority support'],
-    annualLabel:'Annual',monthlyLabel:'Monthly',annualPrice:'79',annualPerYear:'CHF / year',annualEquiv:'equals 6.58 CHF/month',annualSave:'Save 29 CHF',payAnnual:'Pay annually',
+    annualLabel:'Annual',monthlyLabel:'Monthly',annualPrice:'79',annualPerYear:'CHF / year',annualEquiv:'equals 6.58 CHF/month',annualSave:'Save 29 CHF',payAnnual:'Pay annually',payMonthly:'Monthly · 9 CHF/month',soloActive:'✨ Solo plan active',manageSub:'Manage my subscription',manageSubFallback:'To manage or cancel your subscription, email us at {email} and we will take care of it quickly.',soloWelcome:'🎉 Welcome to the Solo plan! Unlimited invoices activated.',soloEnded:'Your Solo plan has ended: you are back on the free plan.',paymentPending:'Stripe checkout opened in a new tab. Come back here after paying and your Solo plan will activate automatically.',intentSoloTitle:'Ready to go Solo?',intentSoloDesc:'Your account is ready. Complete your Solo subscription whenever you like, no commitment.',
     beforeItems:['😤 2h wasted','🐛 Broken formulas','😵 Layout shifts'],
     afterItems:['⚡ 30 seconds','✓ VAT auto-calculated','✓ QR invoice included'],
     cguLink:'Terms of Service',mentionsLink:'Legal Notice',
@@ -660,13 +742,13 @@ const LANG={
     cguContent:`<h3>1. Service Description</h3>
 <p>FacturaPro is an online invoicing service for freelancers, independent contractors, artisans, and SMEs based in Switzerland. It enables the creation, management, and sending of invoices compliant with Swiss standards.</p>
 <h3>2. Access and Use</h3>
-<p>The service is available in a free version (3 invoices/month) or as a Solo subscription (9 CHF/month, unlimited invoices). Users agree to use the service lawfully and not to infringe on the rights of third parties.</p>
+<p>The service is available in a free version (3 invoices/month) or as a Solo subscription (9 CHF/month or 79 CHF/year, unlimited invoices). Users agree to use the service lawfully and not to infringe on the rights of third parties.</p>
 <h3>3. User Account</h3>
 <p>Users are responsible for maintaining the confidentiality of their login credentials. All activity carried out through an account is attributable to the account holder. Users may delete their account at any time via the settings.</p>
 <h3>4. Data Protection (FADP)</h3>
 <p>In accordance with the Swiss Federal Act on Data Protection (FADP, SR 235.1), collected personal data (name, email address, invoicing data) is processed confidentially and solely for the purposes of the service. It is not shared with third parties without consent, except where required by law. Users have the right to access, correct, and delete their data by contacting contact@facturapro.ch.</p>
 <h3>5. Payment and Subscription</h3>
-<p>The Solo subscription is billed monthly via Stripe. It can be cancelled at any time, without notice, from the dashboard. No refunds are issued for partially used periods.</p>
+<p>The Solo subscription is billed via Stripe, either monthly (9 CHF/month) or annually (79 CHF/year). Both options can be cancelled at any time, without notice, from the dashboard (manage subscription); cancellation takes effect at the end of the period already paid for. No refunds are issued for partially used periods.</p>
 <h3>6. Liability</h3>
 <p>FacturaPro makes every effort to ensure the availability and reliability of the service. However, no absolute guarantee can be given against interruptions or errors. Users are solely responsible for the content of their invoices and their compliance with applicable legal and tax obligations.</p>
 <h3>7. Intellectual Property</h3>
@@ -740,13 +822,13 @@ function fmtCHF(n){
   return (isFinite(Number(n))?Number(n):0).toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 let toastTimer=null;
-function toast(msg){
+function toast(msg,durationMs){
   let el=document.getElementById('toast');
   if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);}
   el.textContent=msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('show'),3400);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),durationMs||3400);
 }
 function isOverdue(inv){
   if(!inv||inv.status==='paid'||!inv.due_date)return false;
@@ -1326,7 +1408,7 @@ function renderLanding(){
         <ul class="plan-features">
           ${T('planFeatSolo').map(f=>`<li>${f}</li>`).join('')}
         </ul>
-        <button class="btn-gold" id="lpSoloStart" style="margin-bottom:8px">Mensuel · 9 CHF/mois</button>
+        <button class="btn-gold" id="lpSoloStart" style="margin-bottom:8px">${T('payMonthly')}</button>
         <button class="btn-sm btn-outline" id="lpSoloAnnual" style="width:100%;padding:10px 0">${T('payAnnual')} · ${T('annualPrice')} ${T('annualPerYear')}</button>
       </div>
     </div>
@@ -1474,6 +1556,17 @@ function renderDashboard(){
     : nearLimit
       ? ` · <span style="color:var(--g);font-weight:600">⚠️ Plus qu'1 facture gratuite</span>`
       : '';
+  const intentBanner=(!isFree||!state.upgradeIntent)?'':`
+    <div style="background:linear-gradient(135deg,rgba(201,168,76,.14),rgba(201,168,76,.04));border:1px solid rgba(201,168,76,.45);border-radius:11px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:var(--tx);margin-bottom:2px">${T('intentSoloTitle')}</div>
+        <div style="font-size:13px;color:var(--m2)">${T('intentSoloDesc')}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-gold-sm" id="intentUpgrade">${state.upgradeIntent==='annual'?T('payAnnual')+' · '+T('annualPrice')+' '+T('annualPerYear'):T('payMonthly')}</button>
+        <button class="btn-sm btn-outline" id="intentDismiss">${T('later')}</button>
+      </div>
+    </div>`;
   const quotaBanner=isFree?`
     <div style="background:var(--s1);border:1px solid ${bannerBorder};border-radius:11px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
       <div>
@@ -1482,8 +1575,9 @@ function renderDashboard(){
       </div>
       <button class="btn-gold-sm" id="upgradeFromDash">${T('upgrade')}</button>
     </div>`:`
-    <div style="background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.03));border:1px solid rgba(201,168,76,.3);border-radius:11px;padding:12px 18px;margin-bottom:20px">
+    <div style="background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.03));border:1px solid rgba(201,168,76,.3);border-radius:11px;padding:12px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
       <div style="font-size:11px;letter-spacing:2px;color:var(--g);text-transform:uppercase;font-weight:600">${T('soloPlan')}</div>
+      <button class="btn-sm btn-outline" data-manage-sub>${T('manageSub')}</button>
     </div>`;
 
   const now=new Date();
@@ -1525,6 +1619,7 @@ function renderDashboard(){
       <h1>Mes factures</h1>
     </div>
     ${settingsWarn}
+    ${intentBanner}
     ${quotaBanner}
     ${stats}
     ${state.invoices.length===0
@@ -1565,6 +1660,11 @@ function renderSettings(){
       </div>
       <div id="ibanFeedback" style="font-size:13px;margin-top:12px"></div>
     </div>
+    ${state.plan==='solo'?`<div class="card" style="margin-top:16px">
+      <div class="card-title">${T('soloActive')}</div>
+      <p style="font-size:13px;color:var(--m2);line-height:1.6;margin-bottom:14px">Factures illimitées, édition et suppression incluses.</p>
+      <button class="btn-sm btn-outline" data-manage-sub style="padding:10px 16px">${T('manageSub')}</button>
+    </div>`:''}
     <div class="actions">
       <button class="btn-cancel" id="settingsCancel">Annuler</button>
       <button class="btn-save" id="settingsSave">Enregistrer</button>
@@ -1742,6 +1842,7 @@ function renderInvoiceDoc(f,sub,vt,tot){
 
 /* ---------- PRICING PAGE ---------- */
 function renderPricing(){
+  const isSolo=state.plan==='solo';
   return `<nav class="nav">
     <div class="nav-logo" id="goHome">Factura<span>Pro</span></div>
     <div class="nav-actions">
@@ -1761,7 +1862,7 @@ function renderPricing(){
           <ul class="plan-features">
             ${T('planFeatFree').map(f=>`<li>${f}</li>`).join('')}
           </ul>
-          <button class="btn-sm btn-outline" style="width:100%;padding:12px" id="backDash2">${T('currentPlan')}</button>
+          <button class="btn-sm btn-outline" style="width:100%;padding:12px" id="backDash2">${isSolo?T('back'):T('currentPlan')}</button>
         </div>
 
         <div class="plan-card plan-solo">
@@ -1773,8 +1874,11 @@ function renderPricing(){
           <ul class="plan-features">
             ${T('planFeatSolo').map(f=>`<li>${f}</li>`).join('')}
           </ul>
-          <button class="btn-gold" id="upgradeStripe" style="margin-bottom:8px">Mensuel · 9 CHF/mois</button>
-          <button class="btn-sm btn-outline" id="upgradeStripeAnnual" style="width:100%;padding:10px 0">${T('payAnnual')} · ${T('annualPrice')} ${T('annualPerYear')}</button>
+          ${isSolo?`
+          <div style="text-align:center;padding:12px;border:1px solid rgba(201,168,76,.45);border-radius:8px;background:var(--gd);color:var(--gl);font-weight:600;margin-bottom:8px">${T('soloActive')}</div>
+          <button class="btn-sm btn-outline" data-manage-sub style="width:100%;padding:10px 0">${T('manageSub')}</button>`:`
+          <button class="btn-gold" id="upgradeStripe" style="margin-bottom:8px">${T('payMonthly')}</button>
+          <button class="btn-sm btn-outline" id="upgradeStripeAnnual" style="width:100%;padding:10px 0">${T('payAnnual')} · ${T('annualPrice')} ${T('annualPerYear')}</button>`}
         </div>
       </div>
     </div>
@@ -1845,13 +1949,21 @@ function bindEvents(){
   const lpHeroCta=document.getElementById('lpHeroCta');
   if(lpHeroCta) lpHeroCta.onclick=()=>{state.authMode='signup';state.msg='';state.showLegal=null;state.page='auth';render();};
   const lpFreeStart=document.getElementById('lpFreeStart');
-  if(lpFreeStart) lpFreeStart.onclick=()=>{state.authMode='signup';state.msg='';state.page='auth';render();};
+  if(lpFreeStart) lpFreeStart.onclick=()=>{clearUpgradeIntent();state.authMode='signup';state.msg='';state.page='auth';render();};
   const lpSoloStart=document.getElementById('lpSoloStart');
-  if(lpSoloStart) lpSoloStart.onclick=()=>{state.authMode='signup';state.msg='';state.page='auth';render();};
+  if(lpSoloStart) lpSoloStart.onclick=()=>{
+    if(state.session){state.page='pricing';render();return;}
+    setUpgradeIntent('monthly');
+    state.authMode='signup';state.msg='';state.page='auth';render();
+  };
   // ✅ PATCH STRIPE : le bouton annuel de la landing redirige vers la création de compte
   // (avant : ouvrait Stripe sans compte → paiement orphelin impossible à attribuer)
   const lpSoloAnnual=document.getElementById('lpSoloAnnual');
-  if(lpSoloAnnual) lpSoloAnnual.onclick=()=>{state.authMode='signup';state.msg='';state.page='auth';render();};
+  if(lpSoloAnnual) lpSoloAnnual.onclick=()=>{
+    if(state.session){state.page='pricing';render();return;}
+    setUpgradeIntent('annual');
+    state.authMode='signup';state.msg='';state.page='auth';render();
+  };
   const lpBottomCta=document.getElementById('lpBottomCta');
   if(lpBottomCta) lpBottomCta.onclick=()=>{state.authMode='signup';state.msg='';state.page='auth';render();};
   // FAQ accordion
@@ -1985,7 +2097,7 @@ function bindEvents(){
 
   // ---- DASHBOARD ----
   const logout=document.getElementById('logout');
-  if(logout) logout.onclick=async()=>{await sb.auth.signOut();state.session=null;state.invoices=[];state.page='auth';render();};
+  if(logout) logout.onclick=async()=>{stopPlanPolling();await sb.auth.signOut();state.session=null;state.invoices=[];state.plan='free';state.page='auth';render();};
 
   const newInv=document.getElementById('newInv');
   if(newInv) newInv.onclick=()=>{
@@ -2140,6 +2252,19 @@ function bindEvents(){
   if(upgradeFromDash) upgradeFromDash.onclick=()=>{
     openStripe(STRIPE_LINK);
   };
+
+  // ---- GESTION / ANNULATION D'ABONNEMENT ----
+  document.querySelectorAll('[data-manage-sub]').forEach(btn=>{
+    btn.onclick=()=>openCustomerPortal();
+  });
+
+  // ---- BANNIÈRE INTENTION SOLO (après inscription depuis la landing) ----
+  const intentUpgrade=document.getElementById('intentUpgrade');
+  if(intentUpgrade) intentUpgrade.onclick=()=>{
+    openStripe(state.upgradeIntent==='annual'?(STRIPE_LINK_ANNUAL||STRIPE_LINK):STRIPE_LINK);
+  };
+  const intentDismiss=document.getElementById('intentDismiss');
+  if(intentDismiss) intentDismiss.onclick=()=>{clearUpgradeIntent();render();};
 
   bindInvoiceCards();
   bindEditorEvents();
@@ -2367,8 +2492,10 @@ async function ensureProfile(){
 async function loadPlan(){
   if(!state.session){state.plan='free';return;}
   const{data,error}=await sb.from('profiles').select('plan').eq('id',state.session.user.id).maybeSingle();
-  if(error){console.error('loadPlan error',error);state.plan='free';return;}
+  // En cas d'erreur réseau, garder le plan connu plutôt que rétrograder à tort.
+  if(error){console.error('loadPlan error',error);return;}
   state.plan=(data&&data.plan)||'free';
+  if(state.plan==='solo')clearUpgradeIntent();
 }
 
 function countInvoicesThisMonth(){
@@ -2564,6 +2691,14 @@ async function saveAndSendInvoiceByEmail(){
   }
 }
 
+/* ---------- RETOUR SUR L'ONGLET : RECHARGER LE PLAN ---------- */
+// Après un paiement Stripe dans un autre onglet, le retour ici déclenche
+// une relecture de profiles.plan (throttlée dans refreshPlan).
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')refreshPlan();
+});
+window.addEventListener('focus',()=>{refreshPlan();});
+
 /* ---------- INIT ---------- */
 (async function init(){
   render();
@@ -2604,7 +2739,7 @@ async function saveAndSendInvoiceByEmail(){
       }
       render();return;
     }
-    if(!session){state.page='landing';state.invoices=[];render();}
+    if(!session){stopPlanPolling();state.page='landing';state.invoices=[];state.plan='free';render();}
   });
 })();
 </script>
