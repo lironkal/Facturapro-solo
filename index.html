@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <title>FacturaPro — Facturation Suisse</title>
-<script src="https://js.stripe.com/v3/"></script>
+<meta name="description" content="FacturaPro : logiciel de facturation suisse simple et pas cher. QR-facture suisse, TVA automatique, PDF et envoi par email. 3 factures gratuites par mois."/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -292,6 +292,35 @@ html,body{background:#0b0b0c;color:var(--tx);font-family:'DM Sans',sans-serif;mi
   .item-row{grid-template-columns:1fr 56px 80px 28px;font-size:12px;gap:5px}
   .item-total{font-size:12px}
 }
+
+/* ===== Améliorations mobile & nouvelles fonctions ===== */
+.badge-overdue{background:rgba(255,80,80,.15);color:#ff8080;border:1px solid rgba(255,80,80,.35)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--s1);border:1px solid var(--bd);border-radius:11px;padding:14px 16px}
+.stat-label{font-size:10px;letter-spacing:2px;color:var(--m2);text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.stat-value{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--tx)}
+.stat-sub{font-size:12px;color:var(--m2);margin-top:2px}
+.dash-tools{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.dash-tools .inp{margin-bottom:0;flex:1;min-width:180px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1e1e21;color:var(--tx);border:1px solid var(--bdg);padding:13px 20px;border-radius:12px;font-size:14px;z-index:2000;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.qr-warning{background:#fff7e6;border:1px solid #e8c97a;color:#7a5b00;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.5;margin-top:16px}
+.due-chips{display:flex;gap:6px;margin-top:6px}
+.due-chips button{padding:5px 10px;background:transparent;border:1px solid var(--bd);border-radius:20px;color:var(--m2);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.due-chips button:hover{border-color:var(--g);color:var(--g)}
+@media(max-width:768px){
+  .inp,.field input,.field select,.field textarea{font-size:16px}
+  .nav{height:auto;min-height:60px;padding:10px 14px;flex-wrap:wrap;gap:8px}
+  .nav-actions{gap:6px}
+  .btn-sm,.btn-gold-sm,.btn-edit,.btn-del{min-height:40px}
+  .badge{padding:8px 12px}
+  .stats-grid{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .stat-value{font-size:16px}
+  .stat-card{padding:10px 12px}
+  .actions{flex-wrap:wrap}
+  .btn-save,.btn-email{min-height:52px}
+}
+@media print{#toast{display:none}}
 </style>
 </head>
 <body>
@@ -329,8 +358,9 @@ let state={
   editorTab:'edit',
   plan:'free',
   showLimitModal:false,
-  lang:'fr',
-  showLegal:null
+  lang:(function(){try{return localStorage.getItem('facturapro_lang')||'fr';}catch(e){return 'fr';}})(),
+  showLegal:null,
+  search:''
 };
 
 const FREE_MONTHLY_LIMIT=3;
@@ -669,14 +699,78 @@ function T(key){return(LANG[state.lang]||LANG.fr)[key]||(LANG.fr)[key]||key;}
 
 /* ---------- UTILS ---------- */
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function newInvoice(){
+
+/* ---------- RÉGLAGES ENTREPRISE (stockés sur l'appareil) ---------- */
+function loadSettings(){
+  try{return JSON.parse(localStorage.getItem('facturapro_settings')||'{}');}catch(e){return {};}
+}
+function saveSettings(obj){
+  try{localStorage.setItem('facturapro_settings',JSON.stringify(obj));}catch(e){}
+}
+function company(){
+  const st=loadSettings();
   return{
-    number:'FAC-'+Date.now().toString().slice(-4),
+    name:st.name||COMPANY_NAME,
+    address:st.address||COMPANY_ADDRESS,
+    zip:st.zip||COMPANY_ZIP,
+    city:st.city||COMPANY_CITY,
+    country:'CH',
+    iban:(st.iban||'').replace(/\s/g,'').toUpperCase(),
+    vat:st.vat||''
+  };
+}
+function isValidIban(iban){
+  const v=String(iban||'').replace(/\s/g,'').toUpperCase();
+  if(!/^CH\d{19}$/.test(v))return false;
+  const rearranged=v.slice(4)+v.slice(0,4);
+  let remainder=0;
+  for(const ch of rearranged){
+    const code=/[0-9]/.test(ch)?ch:String(ch.charCodeAt(0)-55);
+    for(const d of code)remainder=(remainder*10+Number(d))%97;
+  }
+  return remainder===1;
+}
+function invoiceIban(f){
+  const fromNotes=extractIban(f&&f.notes);
+  if(isValidIban(fromNotes))return fromNotes;
+  const st=company().iban;
+  return isValidIban(st)?st:'';
+}
+function fmtCHF(n){
+  return Number(n||0).toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+let toastTimer=null;
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);}
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3400);
+}
+function isOverdue(inv){
+  if(!inv||inv.status==='paid'||!inv.due_date)return false;
+  const today=new Date();today.setHours(0,0,0,0);
+  return new Date(inv.due_date+'T12:00:00')<today;
+}
+function nextInvoiceNumber(){
+  const year=new Date().getFullYear();
+  let max=0;
+  (state.invoices||[]).forEach(inv=>{
+    const m=String(inv.number||'').match(new RegExp('^FAC-'+year+'-(\\d+)$'));
+    if(m)max=Math.max(max,parseInt(m[1],10));
+  });
+  return 'FAC-'+year+'-'+String(max+1).padStart(3,'0');
+}
+function newInvoice(){
+  const iban=company().iban;
+  return{
+    number:nextInvoiceNumber(),
     date:new Date().toISOString().split('T')[0],
     due_date:new Date(Date.now()+30*864e5).toISOString().split('T')[0],
     client_name:'',client_address:'',client_city:'',client_vat:'',
     vat_rate:8.1,
-    notes:'Paiement par virement bancaire.\nIBAN: CH00 0000 0000 0000 0000 0',
+    notes:'Paiement par virement bancaire.'+(isValidIban(iban)?'\nIBAN: '+iban.replace(/(.{4})/g,'$1 ').trim():''),
     items:[{desc:'',qty:1,price:0}],
     status:'pending'
   };
@@ -701,11 +795,11 @@ function buildSwissQrBillData(f,tot){
     amount:Number(tot.toFixed(2)),
     currency:'CHF',
     creditor:{
-      account:extractIban(f.notes),
-      name:COMPANY_NAME,
-      address:COMPANY_ADDRESS,
-      zip:COMPANY_ZIP,
-      city:COMPANY_CITY,
+      account:invoiceIban(f),
+      name:company().name,
+      address:company().address,
+      zip:company().zip,
+      city:company().city,
       country:COMPANY_COUNTRY
     },
     debtor:{
@@ -733,6 +827,9 @@ function buildSwissQrPayload(f,tot){
   ].join('\n');
 }
 function renderSwissQrBill(f,tot){
+  if(!invoiceIban(f)){
+    return `<div class="qr-warning">⚠️ <strong>QR-facture non générée :</strong> aucun IBAN suisse valide trouvé. Ajoute ton IBAN dans les Réglages (ou dans les notes de la facture) pour générer le bulletin de versement.</div>`;
+  }
   try{
     const lib=window.SwissQRBill||window.swissqrbill;
     const Ctor=lib&&(lib.SVG||lib.SwissQRBill||lib.default||lib);
@@ -747,7 +844,7 @@ function renderSwissQrBill(f,tot){
     return `<div class="swiss-qr-section">
       <div class="swiss-qr-svg">${svg}</div>
       <div class="swiss-qr-meta">
-        <span>IBAN : <strong>${esc(extractIban(f.notes))}</strong></span>
+        <span>IBAN : <strong>${esc(invoiceIban(f))}</strong></span>
         <span>Montant : <strong>${tot.toFixed(2)} CHF</strong></span>
         <span>Échéance : <strong>${fmtDate(f.due_date)}</strong></span>
       </div>
@@ -764,7 +861,7 @@ function renderSwissQrBill(f,tot){
         Émise le ${fmtDate(f.date)}<br>
         À régler avant le ${fmtDate(f.due_date)}<br>
         Montant : <strong>${tot.toFixed(2)} CHF</strong><br>
-        IBAN : <strong>${esc(extractIban(f.notes))}</strong>
+        IBAN : <strong>${esc(invoiceIban(f))}</strong>
       </div>
       <div class="qr-notes">${esc(f.notes||'')}</div>
     </div>`;
@@ -889,18 +986,20 @@ async function generateInvoicePDF(f,sub,vt,tot){
 
   // ── Items ─────────────────────────────────────────────
   (f.items||[]).forEach((item,i)=>{
-    const rh=8;
-    if(i%2===1){doc.setFillColor(250,250,250);doc.rect(M,y,W-2*M,rh,'F');}
     doc.setFont('helvetica','normal');
     doc.setFontSize(9);
+    const descLines=doc.splitTextToSize(item.desc||'',100);
+    const rh=Math.max(8,descLines.length*4.5+3.5);
+    if(y+rh>262){doc.addPage();y=20;}
+    if(i%2===1){doc.setFillColor(250,250,250);doc.rect(M,y,W-2*M,rh,'F');}
     doc.setTextColor(11,11,12);
-    const desc=(item.desc||'').substring(0,52);
-    doc.text(desc,M+3,y+5.5);
+    doc.text(descLines,M+3,y+5.5);
     doc.text(String(Number(item.qty||0)),132,y+5.5,{align:'right'});
-    doc.text(Number(item.price||0).toFixed(2),157,y+5.5,{align:'right'});
-    doc.text((Number(item.qty||0)*Number(item.price||0)).toFixed(2),W-M-3,y+5.5,{align:'right'});
+    doc.text(fmtCHF(item.price),157,y+5.5,{align:'right'});
+    doc.text(fmtCHF(Number(item.qty||0)*Number(item.price||0)),W-M-3,y+5.5,{align:'right'});
     y+=rh;
   });
+  if(y>238){doc.addPage();y=20;}
 
   y+=6;
 
@@ -951,7 +1050,7 @@ async function generateInvoicePDF(f,sub,vt,tot){
   doc.setFont('helvetica','italic');
   doc.setFontSize(9);
   doc.setTextColor(120,120,120);
-  doc.text('Bulletin de versement Swiss QR Bill en page suivante.',W/2,y+8,{align:'center'});
+  if(invoiceIban(f))doc.text('Bulletin de versement Swiss QR Bill en page suivante.',W/2,y+8,{align:'center'});
 
   // ── Footer ────────────────────────────────────────────
   doc.setFillColor(245,245,245);
@@ -961,14 +1060,17 @@ async function generateInvoicePDF(f,sub,vt,tot){
   doc.setTextColor(160,160,160);
   doc.text('Généré avec FacturaPro · facturapro.ch',W/2,287,{align:'center'});
 
-  await addSwissQrBillToPdf(doc,f,tot);
+  const qrAdded=invoiceIban(f)?await addSwissQrBillToPdf(doc,f,tot):false;
+  if(!qrAdded){/* pas de bulletin : IBAN manquant ou invalide */}
 
   return doc.output('blob');
 }
 
 function fmtDate(d){
-  try{return new Date(d+'T12:00:00').toLocaleDateString('fr-CH',{day:'2-digit',month:'long',year:'numeric'});}
-  catch(e){return d;}
+  if(!d)return '—';
+  const dt=new Date(d+'T12:00:00');
+  if(isNaN(dt.getTime()))return d;
+  return dt.toLocaleDateString('fr-CH',{day:'2-digit',month:'long',year:'numeric'});
 }
 
 /* ---------- RENDER ROOT ---------- */
@@ -984,6 +1086,7 @@ function render(){
     case 'editor':app.innerHTML=renderEditor();break;
     case 'pricing':app.innerHTML=renderPricing();break;
     case 'contact':app.innerHTML=renderContact();break;
+    case 'settings':app.innerHTML=renderSettings();break;
   }
   bindEvents();
 }
@@ -1274,7 +1377,7 @@ function renderAuth(){
     </div>
 
     <input class="inp" id="email" type="email" placeholder="${T('email')}" autocomplete="email"/>
-    <input class="inp" id="password" type="password" placeholder="${T('password')}"/>
+    <input class="inp" id="password" type="password" placeholder="${T('password')}" autocomplete="${state.authMode==='login'?'current-password':'new-password'}"/>
     <button class="btn-gold" id="authBtn">${state.authMode==='login'?T('login'):T('signup')}</button>
     ${state.authMode==='login'?`<button class="btn-ghost" id="gotoForgot" style="margin-bottom:8px">${T('forgotPw')}</button>`:''}
     <button class="btn-ghost" id="toggleAuth">${state.authMode==='login'?T('noAccount'):T('hasAccount')}</button>
@@ -1309,26 +1412,40 @@ function renderReset(){
 }
 
 /* ---------- DASHBOARD ---------- */
-function renderDashboard(){
+function renderInvCards(){
   const isSoloPlan=state.plan==='solo';
-  const invCards=state.invoices.map(inv=>`
+  const q=(state.search||'').trim().toLowerCase();
+  const list=state.invoices.filter(inv=>!q||String(inv.client_name||'').toLowerCase().includes(q)||String(inv.number||'').toLowerCase().includes(q));
+  if(list.length===0)return '<div class="empty"><p>Aucune facture ne correspond à la recherche</p></div>';
+  return list.map(inv=>{
+    const overdue=isOverdue(inv);
+    const badge=inv.status==='paid'
+      ? `<span class="badge badge-paid" data-toggle-status="${inv.id}" title="Cliquer pour changer">Payée</span>`
+      : overdue
+        ? `<span class="badge badge-overdue" data-toggle-status="${inv.id}" title="Cliquer pour marquer payée">⚠️ En retard</span>`
+        : `<span class="badge badge-pending" data-toggle-status="${inv.id}" title="Cliquer pour changer">En attente</span>`;
+    return `
     <div class="inv-card">
       <div>
         <div class="inv-client">${esc(inv.client_name||'Client sans nom')}</div>
-        <div class="inv-meta">Facture ${esc(inv.number)} — ${new Date(inv.date+'T12:00:00').toLocaleDateString('fr-CH')}</div>
+        <div class="inv-meta">Facture ${esc(inv.number)} — ${fmtDate(inv.date)}${inv.due_date?' · échéance '+fmtDate(inv.due_date):''}</div>
       </div>
       <div class="inv-right">
-        <span class="inv-amount">${Number(inv.total||0).toFixed(2)} CHF</span>
-        <span class="badge ${inv.status==='paid'?'badge-paid':'badge-pending'}" data-toggle-status="${inv.id}" title="Cliquer pour changer">${inv.status==='paid'?'Payée':'En attente'}</span>
+        <span class="inv-amount">${fmtCHF(inv.total)} CHF</span>
+        ${badge}
         <button class="btn-edit" data-preview="${inv.id}">Aperçu</button>
+        <button class="btn-edit" data-dup="${inv.id}" title="Créer une copie">Dupliquer</button>
         ${isSoloPlan
           ? `<button class="btn-edit" data-edit="${inv.id}">Éditer</button>
              <button class="btn-del" data-del="${inv.id}">Supprimer</button>`
           : `<span title="Éditer & supprimer sont inclus dans le plan Solo" style="font-size:11px;color:var(--m1);padding:6px 10px;border:1px dashed rgba(255,255,255,.1);border-radius:6px;letter-spacing:1px">🔒 Solo</span>`
         }
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+}
 
+function renderDashboard(){
   const monthCount=countInvoicesThisMonth();
   const isFree=state.plan!=='solo';
   const atLimit=isFree&&monthCount>=FREE_MONTHLY_LIMIT;
@@ -1352,10 +1469,33 @@ function renderDashboard(){
       <div style="font-size:11px;letter-spacing:2px;color:var(--g);text-transform:uppercase;font-weight:600">${T('soloPlan')}</div>
     </div>`;
 
+  const now=new Date();
+  const pending=state.invoices.filter(i=>i.status!=='paid');
+  const overdueList=pending.filter(isOverdue);
+  const paidThisMonth=state.invoices.filter(i=>{
+    if(i.status!=='paid'||!i.date)return false;
+    const d=new Date(i.date+'T12:00:00');
+    return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+  });
+  const sum=a=>a.reduce((t,i)=>t+Number(i.total||0),0);
+  const stats=state.invoices.length?`
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">En attente</div><div class="stat-value">${fmtCHF(sum(pending))} CHF</div><div class="stat-sub">${pending.length} facture${pending.length>1?'s':''}</div></div>
+      <div class="stat-card"><div class="stat-label">En retard</div><div class="stat-value" style="color:${overdueList.length?'#ff8080':'var(--tx)'}">${fmtCHF(sum(overdueList))} CHF</div><div class="stat-sub">${overdueList.length} facture${overdueList.length>1?'s':''}</div></div>
+      <div class="stat-card"><div class="stat-label">Payées ce mois</div><div class="stat-value" style="color:var(--gl)">${fmtCHF(sum(paidThisMonth))} CHF</div><div class="stat-sub">${paidThisMonth.length} facture${paidThisMonth.length>1?'s':''}</div></div>
+    </div>`:'';
+
+  const settingsWarn=!isValidIban(company().iban)?`
+    <div style="background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.35);border-radius:11px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--gl);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <span>⚠️ Ton IBAN n'est pas encore renseigné : la QR-facture ne peut pas être générée.</span>
+      <button class="btn-gold-sm" id="goSettingsWarn">Ajouter mon IBAN</button>
+    </div>`:'';
+
   return `<nav class="nav">
     <div class="nav-logo" id="goHome">Factura<span>Pro</span></div>
     <div class="nav-actions">
       ${renderLangSwitcher()}
+      <button class="btn-sm btn-outline" id="goSettings" title="Coordonnées de ton entreprise et IBAN">⚙️ Réglages</button>
       <button class="btn-sm btn-outline" id="goContact" style="display:inline-flex;align-items:center;gap:5px" title="Contacter le support">📩 Support</button>
       <button class="btn-sm btn-outline" id="gopricing">${T('plans')}</button>
       <button class="btn-gold-sm" id="newInv">${T('newInvoice')}</button>
@@ -1367,16 +1507,52 @@ function renderDashboard(){
       <div class="eyebrow">Tableau de bord</div>
       <h1>Mes factures</h1>
     </div>
+    ${settingsWarn}
     ${quotaBanner}
+    ${stats}
     ${state.invoices.length===0
       ? `<div class="empty">
           <div class="icon">—</div>
           <p>Aucune facture pour l'instant</p>
           <button class="btn-gold" style="width:auto;padding:12px 28px" id="newInv2">Créer ma première facture</button>
         </div>`
-      : `<div class="inv-list">${invCards}</div>`}
+      : `<div class="dash-tools">
+           <input class="inp" id="searchInv" type="search" placeholder="🔎 Rechercher un client ou un numéro..." value="${esc(state.search||'')}"/>
+           <button class="btn-sm btn-outline" id="exportCsv" title="Télécharger la liste en CSV (Excel)">⬇️ Export CSV</button>
+         </div>
+         <div class="inv-list" id="invList">${renderInvCards()}</div>`}
   </div>
   ${state.showLimitModal?renderLimitModal():''}`;
+}
+
+/* ---------- SETTINGS PAGE ---------- */
+function renderSettings(){
+  const st=loadSettings();
+  return `<nav class="nav">
+    <div class="nav-logo" id="goHome">Factura<span>Pro</span></div>
+    <div class="nav-actions">
+      <button class="btn-sm btn-outline" id="settingsBack">${T('back')}</button>
+    </div>
+  </nav>
+  <div class="editor">
+    <div class="card">
+      <div class="card-title">Mon entreprise</div>
+      <p style="font-size:13px;color:var(--m2);line-height:1.6;margin-bottom:18px">Ces coordonnées apparaissent sur tes factures et sur le bulletin QR. Elles sont enregistrées sur cet appareil.</p>
+      <div class="g2">
+        <div class="field"><label>Nom de l'entreprise</label><input id="s_name" value="${esc(st.name||'')}" placeholder="Ex : Kallaba Rénovation" autocomplete="organization"/></div>
+        <div class="field"><label>Adresse</label><input id="s_address" value="${esc(st.address||'')}" placeholder="Rue et numéro" autocomplete="street-address"/></div>
+        <div class="field"><label>NPA</label><input id="s_zip" value="${esc(st.zip||'')}" placeholder="1227" inputmode="numeric" autocomplete="postal-code"/></div>
+        <div class="field"><label>Ville</label><input id="s_city" value="${esc(st.city||'')}" placeholder="Carouge" autocomplete="address-level2"/></div>
+        <div class="field"><label>IBAN (pour la QR-facture)</label><input id="s_iban" value="${esc(st.iban||'')}" placeholder="CH00 0000 0000 0000 0000 0" autocomplete="off" autocapitalize="characters"/></div>
+        <div class="field"><label>N° TVA (optionnel)</label><input id="s_vat" value="${esc(st.vat||'')}" placeholder="CHE-xxx.xxx.xxx" autocomplete="off"/></div>
+      </div>
+      <div id="ibanFeedback" style="font-size:13px;margin-top:12px"></div>
+    </div>
+    <div class="actions">
+      <button class="btn-cancel" id="settingsCancel">Annuler</button>
+      <button class="btn-save" id="settingsSave">Enregistrer</button>
+    </div>
+  </div>`;
 }
 
 /* ---------- LIMIT MODAL ---------- */
@@ -1418,9 +1594,9 @@ function renderEditor(){
   const itemRows=f.items.map((x,i)=>`
     <div class="item-row">
       <input class="inp" style="margin:0" data-item="${i}" data-field="desc" value="${esc(x.desc||'')}" placeholder="Description..."/>
-      <input class="inp" style="margin:0;text-align:center" type="number" data-item="${i}" data-field="qty" value="${x.qty}" min="0" step="0.01"/>
-      <input class="inp" style="margin:0;text-align:right" type="number" data-item="${i}" data-field="price" value="${x.price}" min="0" step="0.01"/>
-      <div class="item-total">${(Number(x.qty||0)*Number(x.price||0)).toFixed(2)}</div>
+      <input class="inp" style="margin:0;text-align:center" type="number" inputmode="decimal" data-item="${i}" data-field="qty" value="${x.qty}" min="0" step="0.01"/>
+      <input class="inp" style="margin:0;text-align:right" type="number" inputmode="decimal" data-item="${i}" data-field="price" value="${x.price}" min="0" step="0.01"/>
+      <div class="item-total">${fmtCHF(Number(x.qty||0)*Number(x.price||0))}</div>
       <button class="btn-remove" data-remove="${i}" title="Supprimer">×</button>
     </div>`).join('');
 
@@ -1441,14 +1617,14 @@ function renderEditor(){
       <div class="g3">
         <div class="field"><label>Numéro</label><input id="f_number" value="${esc(f.number)}"/></div>
         <div class="field"><label>Date</label><input type="date" id="f_date" value="${esc(f.date)}"/></div>
-        <div class="field"><label>Échéance</label><input type="date" id="f_due_date" value="${esc(f.due_date)}"/></div>
+        <div class="field"><label>Échéance</label><input type="date" id="f_due_date" value="${esc(f.due_date)}"/><div class="due-chips"><button type="button" data-due-days="14">+14 jours</button><button type="button" data-due-days="30">+30 jours</button><button type="button" data-due-days="60">+60 jours</button></div></div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">Client</div>
       <div class="g2">
-        <div class="field"><label>Nom</label><input id="f_client_name" value="${esc(f.client_name||'')}" placeholder="Nom du client"/></div>
+        <div class="field"><label>Nom</label><input id="f_client_name" list="clientList" value="${esc(f.client_name||'')}" placeholder="Nom du client" autocomplete="off"/><datalist id="clientList">${[...new Set(state.invoices.map(i=>i.client_name).filter(Boolean))].map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist></div>
         <div class="field"><label>Adresse</label><input id="f_client_address" value="${esc(f.client_address||'')}" placeholder="Rue et numéro"/></div>
         <div class="field"><label>Ville NPA</label><input id="f_client_city" value="${esc(f.client_city||'')}" placeholder="1000 Lausanne"/></div>
         <div class="field"><label>N° TVA</label><input id="f_client_vat" value="${esc(f.client_vat||'')}" placeholder="CHE-xxx.xxx.xxx"/></div>
@@ -1463,17 +1639,17 @@ function renderEditor(){
       ${itemRows}
       <button class="btn-add-item" id="addItem">+ Ajouter une ligne</button>
       <div class="totals">
-        <div class="total-row"><span>Sous-total HT</span><span>${sub.toFixed(2)} CHF</span></div>
+        <div class="total-row"><span>Sous-total HT</span><span>${fmtCHF(sub)} CHF</span></div>
         <div class="total-row">
           <span>TVA</span>
           <select id="f_vat_rate" style="padding:5px 9px;background:var(--s2);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
             ${[0,2.6,3.8,8.1].map(r=>`<option value="${r}" ${Number(f.vat_rate)===r?'selected':''}>${r}%</option>`).join('')}
           </select>
-          <span>${vt.toFixed(2)} CHF</span>
+          <span>${fmtCHF(vt)} CHF</span>
         </div>
         <div class="grand">
           <span class="grand-label">Total TTC</span>
-          <span class="grand-amount">${tot.toFixed(2)} CHF</span>
+          <span class="grand-amount">${fmtCHF(tot)} CHF</span>
         </div>
       </div>
     </div>
@@ -1518,8 +1694,8 @@ function renderInvoiceDoc(f,sub,vt,tot){
       <div class="parties">
         <div>
           <div class="party-lbl">Émetteur</div>
-          <div class="party-name">${esc(COMPANY_NAME)}</div>
-          <div class="party-info">${esc(COMPANY_ADDRESS)}\n${esc(COMPANY_ZIP+' '+COMPANY_CITY)}\nSuisse</div>
+          <div class="party-name">${esc(company().name)}</div>
+          <div class="party-info">${esc(company().address)}\n${esc(company().zip+' '+company().city)}\nSuisse${company().vat?`\nN° TVA : ${esc(company().vat)}`:''}</div>
         </div>
         <div>
           <div class="party-lbl">Client</div>
@@ -1536,7 +1712,7 @@ function renderInvoiceDoc(f,sub,vt,tot){
       <div class="totals-section">
         <div class="totals-box">
           <div class="total-line"><span>Sous-total HT</span><span>${sub.toFixed(2)} CHF</span></div>
-          <div class="total-line"><span>TVA ${Number(f.vat_rate).toFixed(1)}%</span><span>${vt.toFixed(2)} CHF</span></div>
+          <div class="total-line"><span>TVA ${Number(f.vat_rate).toFixed(1)}%</span><span>${fmtCHF(vt)} CHF</span></div>
           <div class="grand-line"><span>Total TTC</span><span>${tot.toFixed(2)} CHF</span></div>
         </div>
       </div>
@@ -1618,10 +1794,28 @@ function renderContact(){
 }
 
 
+function openInvoiceFromDashboard(id,tab){
+  const inv=state.invoices.find(i=>String(i.id)===String(id));
+  if(!inv)return;
+  state.currentInvoice=inv;
+  state.form=JSON.parse(JSON.stringify({
+    number:inv.number,date:inv.date,due_date:inv.due_date,
+    client_name:inv.client_name||'',client_address:inv.client_address||'',
+    client_city:inv.client_city||'',client_vat:inv.client_vat||'',
+    vat_rate:Number(inv.vat_rate||8.1),
+    notes:inv.notes||'',
+    items:Array.isArray(inv.items)?inv.items:[{desc:'',qty:1,price:0}],
+    status:inv.status||'pending'
+  }));
+  state.editorTab=tab;
+  state.page='editor';
+  render();
+}
+
 function bindEvents(){
   // ---- LANGUAGE SWITCHER ----
   document.querySelectorAll('[data-lang]').forEach(btn=>{
-    btn.onclick=()=>{state.lang=btn.getAttribute('data-lang');render();};
+    btn.onclick=()=>{state.lang=btn.getAttribute('data-lang');try{localStorage.setItem('facturapro_lang',state.lang);}catch(e){}render();};
   });
 
   // ---- LANDING PAGE ----
@@ -1699,6 +1893,10 @@ function bindEvents(){
     };
   }
 
+  ['email','password'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=document.getElementById('authBtn');if(b)b.click();}});
+  });
   const toggleAuth=document.getElementById('toggleAuth');
   if(toggleAuth) toggleAuth.onclick=()=>{state.authMode=state.authMode==='login'?'signup':'login';state.msg='';render();};
 
@@ -1852,6 +2050,56 @@ function bindEvents(){
     };
   }
 
+  // ---- SETTINGS ----
+  const goSettings=document.getElementById('goSettings');
+  if(goSettings) goSettings.onclick=()=>{state.page='settings';render();};
+  const goSettingsWarn=document.getElementById('goSettingsWarn');
+  if(goSettingsWarn) goSettingsWarn.onclick=()=>{state.page='settings';render();};
+  const settingsBack=document.getElementById('settingsBack');
+  if(settingsBack) settingsBack.onclick=()=>{state.page='dashboard';render();};
+  const settingsCancel=document.getElementById('settingsCancel');
+  if(settingsCancel) settingsCancel.onclick=()=>{state.page='dashboard';render();};
+  const ibanInput=document.getElementById('s_iban');
+  const ibanFeedback=document.getElementById('ibanFeedback');
+  function checkIbanFeedback(){
+    if(!ibanInput||!ibanFeedback)return;
+    const v=ibanInput.value.trim();
+    if(!v){ibanFeedback.innerHTML='<span style="color:var(--m2)">Sans IBAN, le bulletin QR ne sera pas généré.</span>';return;}
+    ibanFeedback.innerHTML=isValidIban(v)
+      ? '<span style="color:#7dd87d">✓ IBAN valide, la QR-facture sera générée.</span>'
+      : '<span style="color:#ff8080">⚠️ IBAN invalide : vérifie les chiffres (format CH + 19 chiffres).</span>';
+  }
+  if(ibanInput){ibanInput.oninput=checkIbanFeedback;checkIbanFeedback();}
+  const settingsSave=document.getElementById('settingsSave');
+  if(settingsSave) settingsSave.onclick=()=>{
+    const g=id=>document.getElementById(id).value.trim();
+    const iban=g('s_iban').replace(/\s/g,'').toUpperCase();
+    if(iban&&!isValidIban(iban)){toast('⚠️ IBAN invalide, vérifie les chiffres');return;}
+    saveSettings({name:g('s_name'),address:g('s_address'),zip:g('s_zip'),city:g('s_city'),iban:iban,vat:g('s_vat')});
+    state.page='dashboard';render();
+    toast('✓ Réglages enregistrés');
+  };
+
+  // ---- DASHBOARD SEARCH + CSV ----
+  const searchInv=document.getElementById('searchInv');
+  if(searchInv) searchInv.oninput=()=>{
+    state.search=searchInv.value;
+    const list=document.getElementById('invList');
+    if(list){list.innerHTML=renderInvCards();bindInvoiceCards();}
+  };
+  const exportCsv=document.getElementById('exportCsv');
+  if(exportCsv) exportCsv.onclick=()=>{
+    const escCsv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const rows=[['Numéro','Date','Échéance','Client','Statut','Sous-total HT','TVA','Total TTC'].join(';')];
+    state.invoices.forEach(inv=>{
+      rows.push([inv.number,inv.date,inv.due_date,inv.client_name,inv.status==='paid'?'Payée':(isOverdue(inv)?'En retard':'En attente'),
+        Number(inv.subtotal||0).toFixed(2),Number(inv.vat_amount||0).toFixed(2),Number(inv.total||0).toFixed(2)].map(escCsv).join(';'));
+    });
+    const blob=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+    downloadPdfBlob(blob,'facturapro-export.csv');
+    toast('✓ Export CSV téléchargé');
+  };
+
   // ---- LIMIT MODAL & QUOTA BANNER ----
   const closeLimitModal=document.getElementById('closeLimitModal');
   if(closeLimitModal) closeLimitModal.onclick=()=>{state.showLimitModal=false;render();};
@@ -1874,24 +2122,10 @@ function bindEvents(){
     openStripe(STRIPE_LINK);
   };
 
-  function openInvoiceFromDashboard(id,tab){
-    const inv=state.invoices.find(i=>String(i.id)===String(id));
-    if(!inv)return;
-    state.currentInvoice=inv;
-    state.form=JSON.parse(JSON.stringify({
-      number:inv.number,date:inv.date,due_date:inv.due_date,
-      client_name:inv.client_name||'',client_address:inv.client_address||'',
-      client_city:inv.client_city||'',client_vat:inv.client_vat||'',
-      vat_rate:Number(inv.vat_rate||8.1),
-      notes:inv.notes||'',
-      items:Array.isArray(inv.items)?inv.items:[{desc:'',qty:1,price:0}],
-      status:inv.status||'pending'
-    }));
-    state.editorTab=tab;
-    state.page='editor';
-    render();
-  }
+  bindInvoiceCards();
+}
 
+function bindInvoiceCards(){
   document.querySelectorAll('[data-preview]').forEach(btn=>{
     btn.onclick=()=>openInvoiceFromDashboard(btn.getAttribute('data-preview'),'preview');
   });
@@ -1906,6 +2140,24 @@ function bindEvents(){
     };
   });
 
+  document.querySelectorAll('[data-dup]').forEach(btn=>{
+    btn.onclick=()=>{
+      if(!canCreateInvoice()){state.showLimitModal=true;render();return;}
+      const inv=state.invoices.find(x=>String(x.id)===String(btn.getAttribute('data-dup')));
+      if(!inv)return;
+      const copy=newInvoice();
+      copy.client_name=inv.client_name||'';
+      copy.client_address=inv.client_address||'';
+      copy.client_city=inv.client_city||'';
+      copy.client_vat=inv.client_vat||'';
+      copy.vat_rate=Number(inv.vat_rate||8.1);
+      copy.notes=inv.notes||copy.notes;
+      copy.items=JSON.parse(JSON.stringify(Array.isArray(inv.items)&&inv.items.length?inv.items:[{desc:'',qty:1,price:0}]));
+      state.form=copy;state.currentInvoice=null;state.editorTab='edit';state.saving=false;state.page='editor';render();
+      toast('Copie créée : vérifie la date et enregistre');
+    };
+  });
+
   document.querySelectorAll('[data-del]').forEach(btn=>{
     btn.onclick=async()=>{
       // 🔒 Garde anti-contournement : suppression réservée au plan Solo
@@ -1914,22 +2166,28 @@ function bindEvents(){
       }
       if(!confirm('Supprimer cette facture ?'))return;
       const id=btn.getAttribute('data-del');
-      await sb.from('invoices').delete().eq('id',id).eq('user_id',state.session.user.id);
+      const{error}=await sb.from('invoices').delete().eq('id',id).eq('user_id',state.session.user.id);
+      if(error){toast('❌ Suppression impossible : '+(error.message||error));return;}
       await loadInvoices();render();
+      toast('✓ Facture supprimée');
     };
   });
 
   document.querySelectorAll('[data-toggle-status]').forEach(el=>{
     el.onclick=async()=>{
       const id=el.getAttribute('data-toggle-status');
-      const inv=state.invoices.find(i=>String(i.id)===String(id));
+      const inv=state.invoices.find(x=>String(x.id)===String(id));
       if(!inv)return;
       const next=inv.status==='paid'?'pending':'paid';
-      await sb.from('invoices').update({status:next}).eq('id',id).eq('user_id',state.session.user.id);
+      const{error}=await sb.from('invoices').update({status:next}).eq('id',id).eq('user_id',state.session.user.id);
+      if(error){toast('❌ Mise à jour impossible : '+(error.message||error));return;}
       await loadInvoices();render();
+      toast(next==='paid'?'✓ Facture marquée payée':'Facture remise en attente');
     };
   });
+}
 
+function bindEditorEvents(){
   // ---- EDITOR ----
   const backDash=document.getElementById('backDash');
   if(backDash) backDash.onclick=()=>{state.saving=false;state.page='dashboard';render();};
@@ -1937,7 +2195,12 @@ function bindEvents(){
   if(backDash2) backDash2.onclick=()=>{state.saving=false;state.page='dashboard';render()};
 
   const tabEdit=document.getElementById('tabEdit');
-  if(tabEdit) tabEdit.onclick=()=>{state.editorTab='edit';render();};
+  if(tabEdit) tabEdit.onclick=()=>{
+    if(state.currentInvoice&&state.currentInvoice.id&&state.plan!=='solo'){
+      state.showLimitModal=true;state.page='dashboard';render();return;
+    }
+    state.editorTab='edit';render();
+  };
   const tabPreview=document.getElementById('tabPreview');
   if(tabPreview) tabPreview.onclick=()=>{syncFormFromDOM();state.editorTab='preview';render();};
 
@@ -1967,21 +2230,21 @@ function bindEvents(){
       if(totalEl){
         const q=Number(f.items[i].qty||0);
         const p=Number(f.items[i].price||0);
-        totalEl.textContent=(q*p).toFixed(2);
+        totalEl.textContent=fmtCHF(q*p);
       }
     });
     const{sub,vt,tot}=calcTotals(f);
     const totalRows=document.querySelectorAll('.totals .total-row');
     if(totalRows[0]){
       const subEl=totalRows[0].querySelector('span:last-child');
-      if(subEl)subEl.textContent=sub.toFixed(2)+' CHF';
+      if(subEl)subEl.textContent=fmtCHF(sub)+' CHF';
     }
     if(totalRows[1]){
       const vatEl=totalRows[1].querySelector('span:last-child');
-      if(vatEl)vatEl.textContent=vt.toFixed(2)+' CHF';
+      if(vatEl)vatEl.textContent=fmtCHF(vt)+' CHF';
     }
     const grandEl=document.querySelector('.grand-amount');
-    if(grandEl)grandEl.textContent=tot.toFixed(2)+' CHF';
+    if(grandEl)grandEl.textContent=fmtCHF(tot)+' CHF';
   }
 
   document.querySelectorAll('[data-item]').forEach(inp=>{
@@ -1993,6 +2256,27 @@ function bindEvents(){
 
   const vatSel=document.getElementById('f_vat_rate');
   if(vatSel) vatSel.onchange=()=>{syncFormFromDOM();updateTotalsInPlace();};
+
+  document.querySelectorAll('[data-due-days]').forEach(btn=>{
+    btn.onclick=()=>{
+      const days=Number(btn.getAttribute('data-due-days'));
+      const base=document.getElementById('f_date');
+      const from=base&&base.value?new Date(base.value+'T12:00:00'):new Date();
+      const due=new Date(from.getTime()+days*864e5);
+      const el=document.getElementById('f_due_date');
+      if(el)el.value=due.toISOString().split('T')[0];
+    };
+  });
+
+  const clientNameInput=document.getElementById('f_client_name');
+  if(clientNameInput) clientNameInput.addEventListener('change',()=>{
+    const match=state.invoices.find(i=>(i.client_name||'').toLowerCase()===clientNameInput.value.trim().toLowerCase());
+    if(!match)return;
+    const set=(id,val)=>{const el=document.getElementById(id);if(el&&!el.value&&val)el.value=val;};
+    set('f_client_address',match.client_address);
+    set('f_client_city',match.client_city);
+    set('f_client_vat',match.client_vat);
+  });
 
   const cancelEdit=document.getElementById('cancelEdit');
   if(cancelEdit) cancelEdit.onclick=()=>{state.saving=false;state.page='dashboard';render()};
@@ -2014,6 +2298,7 @@ function bindEvents(){
     const url=STRIPE_LINK_ANNUAL||STRIPE_LINK;
     openStripe(url);
   };
+  bindEditorEvents();
 }
 
 /* ---------- FORM SYNC ---------- */
@@ -2087,9 +2372,12 @@ async function saveInvoice(){
   if(state.saving)return;
   syncFormFromDOM();
   const f=state.form;
-  if(!f.client_name||!f.client_name.trim()){alert('Le nom du client est requis');return;}
+  if(!f.client_name||!f.client_name.trim()){toast('⚠️ Le nom du client est requis');return;}
   const isNew=!state.currentInvoice||!state.currentInvoice.id;
   if(isNew&&!canCreateInvoice()){
+    state.showLimitModal=true;state.page='dashboard';render();return;
+  }
+  if(!isNew&&state.plan!=='solo'){
     state.showLimitModal=true;state.page='dashboard';render();return;
   }
   const{sub,vt,tot}=calcTotals(f);
@@ -2124,10 +2412,11 @@ async function saveInvoice(){
     await loadInvoices();
     state.saving=false;
     state.page='dashboard';render();
+    toast('✓ Facture enregistrée');
   }catch(e){
     console.error(e);
     state.saving=false;
-    alert('Erreur lors de l\'enregistrement : '+(e.message||e));
+    toast('❌ Erreur lors de l\'enregistrement : '+(e.message||e));
     render();
   }
 }
@@ -2177,7 +2466,7 @@ async function downloadInvoicePdf(f,sub,vt,tot){
 async function downloadCurrentInvoicePdf(){
   syncFormFromDOM();
   const f=state.form;
-  if(!f.client_name||!f.client_name.trim()){alert('Le nom du client est requis');return;}
+  if(!f.client_name||!f.client_name.trim()){toast('⚠️ Le nom du client est requis');return;}
   const{sub,vt,tot}=calcTotals(f);
   await downloadInvoicePdf(f,sub,vt,tot);
 }
@@ -2186,7 +2475,7 @@ async function saveAndSendInvoiceByEmail(){
   if(state.saving)return;
   syncFormFromDOM();
   const f=state.form;
-  if(!f.client_name||!f.client_name.trim()){alert('Le nom du client est requis');return;}
+  if(!f.client_name||!f.client_name.trim()){toast('⚠️ Le nom du client est requis');return;}
   const isNew=!state.currentInvoice||!state.currentInvoice.id;
   if(isNew&&!canCreateInvoice()){state.showLimitModal=true;state.page='dashboard';render();return;}
   const{sub,vt,tot}=calcTotals(f);
@@ -2203,7 +2492,7 @@ async function saveAndSendInvoiceByEmail(){
     let pdfFile=null;
     try{pdfFile=new File([pdfBlob],fname,{type:'application/pdf'});}catch(_){pdfFile=null;}
 
-    const subject='Facture '+(f.number||'')+' - '+COMPANY_NAME;
+    const subject='Facture '+(f.number||'')+' - '+company().name;
     const bodyText=[
       'Bonjour '+(f.client_name||'')+',',
       '',
@@ -2213,7 +2502,7 @@ async function saveAndSendInvoiceByEmail(){
       'Échéance : '+fmtDate(f.due_date),
       '',
       'Cordialement,',
-      COMPANY_NAME
+      company().name
     ].join('\n');
 
     // ✅ iOS / Android : Web Share API avec fichier — le PDF est joint AUTOMATIQUEMENT
@@ -2243,7 +2532,7 @@ async function saveAndSendInvoiceByEmail(){
     state.page='dashboard';render();
   }catch(e){
     console.error(e);state.saving=false;
-    alert('Erreur lors de l\'enregistrement : '+(e.message||e));render();
+    toast('❌ Erreur lors de l\'enregistrement : '+(e.message||e));render();
   }
 }
 
