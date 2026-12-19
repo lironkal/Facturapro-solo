@@ -478,6 +478,15 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   .inv-body>div:not(.swiss-qr-section){padding-inline:12mm}
   .inv-table{margin-inline:12mm;width:calc(100% - 24mm)}
 }
+.fp-start{gap:10px;align-items:stretch}
+.fp-start #googleSignIn{width:auto!important;margin:0!important;padding:14px 18px!important;flex:0 1 auto}
+.fp-start .lp-btn-primary,.fp-start #googleSignIn{border-radius:11px;max-width:100%;min-width:0}
+.fp-meta a.fp-link{display:inline-block;margin-left:4px;font-size:13px}
+.fp-intro .msg{max-width:460px;text-align:left;margin:10px 0 0}
+.msg:empty{display:none}
+#googleSignIn:disabled{opacity:.65;cursor:progress}
+.msg{line-height:1.5}
+@media(max-width:545px){.fp-start .lp-btn-primary,.fp-start #googleSignIn{width:100%!important;max-width:none}.fp-intro .msg{text-align:center}}
 </style>
 </head>
 <body>
@@ -833,6 +842,9 @@ const LANG={
 };
 const COPY={
   fr:{
+    mailBlocked:'L’envoi du lien est indisponible pour cette adresse. Utilise « Continuer avec Google » ou écris à contact@facturapro.ch.',
+    mailLimited:'Trop de demandes de confirmation. Réessaie plus tard ou utilise « Continuer avec Google ».',
+    googleRetry:'Google est indisponible. Réessaie ou utilise ton adresse e-mail.',
     sampleLabel:'Télécharger cet exemple PDF',resend:'Renvoyer le lien de confirmation',mailHelp:'Cherche le message « Confirm Your Signup » de Supabase Auth et clique sur « Confirm your mail ». Pense aussi aux spams.',resendOk:'Si le compte est en attente, un nouveau lien va arriver. Vérifie tes e-mails.',slowDown:'Attends une minute avant un nouvel envoi.',sendInvoice:'Enregistrer et partager le PDF',
     heroTag:'Indépendants et artisans suisses',
     heroH1:'Ta <span>QR-facture suisse</span> prête à envoyer.',
@@ -861,6 +873,9 @@ const COPY={
     annualSave:'29 CHF économisés par an',payAnnual:'Annuel',paymentPending:'Vérifie le montant sur Stripe, puis reviens ici après le paiement.'
   },
   de:{
+    mailBlocked:'An diese Adresse kann kein Link gesendet werden. Nutze «Mit Google fortfahren» oder schreibe an contact@facturapro.ch.',
+    mailLimited:'Zu viele Anfragen. Versuche es später erneut oder nutze «Mit Google fortfahren».',
+    googleRetry:'Google ist nicht verfügbar. Versuche es erneut oder melde dich per E-Mail an.',
     sampleLabel:'Beispiel-PDF herunterladen',resend:'Bestätigungslink erneut senden',mailHelp:'Öffne „Confirm Your Signup“ von Supabase Auth und klicke auf „Confirm your mail“. Prüfe auch den Spamordner.',resendOk:'Falls noch nötig, erhältst du eine neue E-Mail.',slowDown:'Warte eine Minute vor dem nächsten Versand.',sendInvoice:'Speichern und PDF teilen',
     heroTag:'Für Selbstständige in der Schweiz',heroH1:'Deine <span>Schweizer QR-Rechnung</span> ist versandbereit.',
     heroSub:'Leistungen erfassen, Mehrwertsteuersatz auswählen und die Rechnung als PDF exportieren. Mit Adresse und IBAN kannst du den QR-Zahlteil hinzufügen.',
@@ -884,6 +899,9 @@ const COPY={
     annualSave:'29 CHF pro Jahr sparen',payAnnual:'Jährlich',paymentPending:'Prüfe den Betrag auf Stripe und kehre nach der Zahlung hierher zurück.'
   },
   en:{
+    mailBlocked:'We cannot send a confirmation link to this address. Continue with Google or contact us at contact@facturapro.ch.',
+    mailLimited:'Too many confirmation requests. Try again later or continue with Google.',
+    googleRetry:'Google is unavailable. Try again or use your email address.',
     sampleLabel:'Download this sample PDF',resend:'Resend confirmation link',mailHelp:'Look for “Confirm Your Signup” from Supabase Auth and click “Confirm your mail”. Check your spam folder too.',resendOk:'If confirmation is pending, a new link will arrive by email.',slowDown:'Wait one minute before trying again.',sendInvoice:'Save and share PDF',
     heroTag:'For freelancers in Switzerland',heroH1:'Your <span>Swiss QR invoice</span> is ready to send.',
     heroSub:'Add your services, select your VAT rate and export a PDF. Enter your business details and IBAN to add a QR payment section.',
@@ -1353,6 +1371,12 @@ function renderLangSwitcher(){
 }
 
 /* ---------- LANDING PAGE ---------- */
+function googleButton(){
+  return `<button type="button" id="googleSignIn" style="width:100%;padding:13px;background:#fff;color:#1f1f1f;border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s">
+      <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09 0-.73.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      ${T('google')}
+    </button>`;
+}
 function renderLanding(){
   return `<nav class="lp-nav">
     <div class="nav-logo" id="lpLogo">Factura<span>Pro</span></div>
@@ -1371,9 +1395,10 @@ function renderLanding(){
         <p>${T('heroSub')}</p>
         <div class="fp-start">
           <button class="lp-btn-primary" id="lpHeroCta">${T('heroCta')}</button>
-          <a href="#tarifs" class="fp-link">${T('seePlans')} ↓</a>
+          ${googleButton()}
         </div>
-        <div class="fp-meta">${T('heroNote')}</div>
+        <div class="fp-meta">${T('heroNote')} <a href="#tarifs" class="fp-link">${T('seePlans')} ↓</a></div>
+        <div id="authStatus" class="msg" role="status"></div>
       </div>
       <section class="fp-demo" id="demo" aria-label="${T('demoTitle')}">
         <div class="fp-demo-header"><span>${T('demoTitle')}</span><span>${T('noAccountDemo')}</span></div>
@@ -1493,10 +1518,7 @@ function renderAuth(){
       <p>${T('mailHelp')}</p>
       <button id="resendConfirmation" type="button" class="fp-link">${T('resend')}</button>
     </div>
-    <button id="googleSignIn" style="width:100%;padding:13px;background:#fff;color:#1f1f1f;border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s">
-      <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09 0-.73.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-      ${T('google')}
-    </button>
+    ${googleButton()}
 
     <div style="display:flex;align-items:center;gap:12px;margin:8px 0 16px">
       <div style="flex:1;height:1px;background:var(--bd)"></div>
@@ -2020,6 +2042,14 @@ function bindEvents(){
   const authBtn=document.getElementById('authBtn');
   const authForm=document.getElementById('authForm');
   const notice=document.getElementById('authStatus');
+  function showMailError(error){
+    const limited=error?.status===429||error?.code==='over_email_send_rate_limit';
+    const blocked=error?.code==='email_address_not_authorized'||/email address not authorized|sending confirmation email/i.test(error?.message||'');
+    if(!limited&&!blocked)return false;
+    notice.textContent=T(limited?'mailLimited':'mailBlocked');
+    notice.scrollIntoView({block:'center'});
+    return true;
+  }
   const retryMail=document.getElementById('resendConfirmation');
   if(retryMail)retryMail.onclick=async()=>{
     const email=document.getElementById('email');
@@ -2027,7 +2057,8 @@ function bindEvents(){
     retryMail.disabled=true;
     try{
       const {error}=await sb.auth.resend({type:'signup',email:email.value.trim()});
-      notice.textContent=error?(error.status===429?T('slowDown'):T('serviceError')):T('resendOk');
+      if(!error)notice.textContent=T('resendOk');
+      else if(!showMailError(error))notice.textContent=T('serviceError');
     }catch{notice.textContent=T('serviceError');}
     finally{setTimeout(()=>{retryMail.disabled=false;},60000);}
   };
@@ -2057,6 +2088,7 @@ function bindEvents(){
         notice.textContent=T('serviceError');
       }
     }catch(e){
+      if(signup&&showMailError(e))return;
       if(e.code==='email_not_confirmed')document.getElementById('confirmHelp').hidden=false;
       const known={invalid_credentials:'invalidLogin',email_not_confirmed:'emailPending',email_address_invalid:'invalidEmail'};
       notice.textContent=known[e.code]?T(known[e.code]):e.message||T('serviceError');
@@ -2077,6 +2109,7 @@ function bindEvents(){
   if(googleSignIn){
     googleSignIn.onclick=async()=>{
       if(!sb){notice.textContent=T('serviceError');return;}
+      if(state.page==='landing')clearUpgradeIntent();
       googleSignIn.disabled=true;notice.textContent=T('loading');
       try{
         const{error}=await sb.auth.signInWithOAuth({
@@ -2087,7 +2120,7 @@ function bindEvents(){
         });
         if(error)throw error;
       }catch(e){
-        notice.textContent=e.message||T('serviceError');googleSignIn.disabled=false;
+        notice.textContent=T('googleRetry');googleSignIn.disabled=false;
       }
     };
   }
@@ -2112,7 +2145,7 @@ function bindEvents(){
         if(error)throw error;
         state.msg='✓ Email envoyé ! Vérifie ta boîte de réception.';render();
       }catch(e){
-        state.msg=e.message||'Erreur lors de l\'envoi';render();
+        state.msg=e.code==='email_address_not_authorized'?T('mailBlocked'):e.status===429?T('mailLimited'):e.message||T('serviceError');render();
       }
     };
   }
