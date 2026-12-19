@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur TVA suisse gratuit | HT et TTC en CHF | FacturaPro</title>
+<meta name="description" content="Calcule la TVA suisse à 8,1 %, 2,6 % ou 3,8 %. Passe du HT au TTC ou retrouve le montant hors taxe en francs suisses, sans inscription.">
+<link rel="canonical" href="https://www.facturapro.ch/calculateur-tva-suisse.html">
+<meta property="og:title" content="Calculateur de TVA suisse gratuit | FacturaPro">
+<meta property="og:description" content="Entre ton prix HT ou TTC pour obtenir le détail en CHF. Sans compte.">
+<meta property="og:url" content="https://www.facturapro.ch/calculateur-tva-suisse.html">
+<meta name="theme-color" content="#10100f">
+<style>
+*{box-sizing:border-box}
+body{background:#0c0c0d;color:#faf6eb;font:16px/1.55 system-ui,sans-serif;margin:0}
+header,main,footer{max-width:1040px;padding:0 24px;margin:auto}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-block:18px;border-bottom:1px solid #383735}
+a{color:#f4d88f;text-underline-offset:4px}
+header a:first-child{font:700 24px Georgia,serif;color:#fcf8ed;text-decoration:none}
+span.accent{color:#edcc7f}
+h1,h2{font-family:Georgia,serif;line-height:1.08;text-wrap:balance;margin:18px 0}
+h1{font-size:clamp(38px,4.8vw,60px);letter-spacing:-1px}
+h2{font-size:30px}
+.eyebrow{font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ecc878}
+.grid{display:grid;grid-template-columns:1fr 1.07fr;gap:6%;padding:66px 0 44px;align-items:center}
+p{color:#cecac1;margin:12px 0 22px}
+.calc{background:#fcf9f0;color:#221d13;padding:clamp(17px,3vw,32px);border-radius:18px;box-shadow:0 12px 60px #8e652719}
+button,input,select{font:inherit;padding:11px 12px;border-radius:8px;border:1px solid #c5b99e;background:white;color:inherit;min-width:0}
+input,select{width:100%;margin:6px 0 14px}
+input{font-weight:650;font-size:22px}
+label{font-weight:650;font-size:14px}
+button{cursor:pointer}
+.chooser{display:flex;gap:6px;margin-bottom:20px}
+.chooser button{flex:1;font-weight:650}
+button[aria-pressed="true"]{background:#24231f;color:#fcdf97;border-color:#24231f}
+.row{padding:5px 0;font-variant-numeric:tabular-nums;gap:7px}
+.row:last-child{border-top:1px solid #c7bca3;margin-top:9px;padding-top:12px;font-size:20px;font-weight:700}
+#warning{color:#96321b;margin:0 0 8px;font-size:14px}
+#copy{display:block;margin-top:18px;width:100%;background:transparent;border-color:#a99c7e;font-size:14px}
+:focus-visible{outline:3px solid #b88929;outline-offset:2px}
+.button{background:#ecc874;border-radius:10px;padding:13px 18px;color:#15130f;text-decoration:none;display:inline-block;font-weight:700}
+#offer{padding:28px 32px;background:#1c1914;border:1px solid #56472e;border-radius:15px;margin:12px 0 48px}
+#offer h2{margin-top:0}
+#offer p{max-width:680px}
+article{max-width:770px}
+footer{margin-top:55px;border-top:1px solid #383735;padding-block:24px;color:#b9b6ae;font-size:14px}
+@media(max-width:760px){
+  .grid{display:block;padding:30px 0 14px}
+  main,header,footer{padding-inline:16px;max-width:550px}
+  header a:last-child{font-size:13px}
+  header a:first-child{font-size:21px}
+  #offer{padding:22px}
+  h2{font-size:25px}
+  .chooser button{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><a href="/">Factura<span class="accent">Pro</span></a><a href="/#tarifs">Voir les tarifs</a></header>
+<main>
+<div class="grid">
+  <div>
+    <div class="eyebrow">Gratuit · Sans inscription</div>
+    <h1>Calculateur de <span class="accent">TVA suisse</span></h1>
+    <p>Entre le prix hors taxe ou le montant déjà facturé. Tu obtiens le détail en CHF, arrondi au centime.</p>
+    <p>Le calcul reste dans ton navigateur.</p>
+  </div>
+  <section class="calc" aria-label="Calcul de TVA">
+    <noscript>Active JavaScript pour utiliser le calculateur.</noscript>
+    <div class="chooser" role="group" aria-label="Sens du calcul">
+      <button id="net" aria-pressed="true">HT → TTC</button>
+      <button id="gross" aria-pressed="false">TTC → HT</button>
+    </div>
+    <label for="price" id="amountLabel">Montant HT en CHF</label>
+    <input id="price" value="500" inputmode="decimal" maxlength="16" autocomplete="off" aria-describedby="warning">
+    <div id="warning" role="alert"></div>
+    <label for="rate">Taux de TVA</label>
+    <select id="rate"><option value="81">8,1 % · Taux normal</option><option value="26">2,6 % · Taux réduit</option><option value="38">3,8 % · Hébergement</option></select>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="row"><span>Hors taxe</span><strong id="ht">—</strong></div>
+      <div class="row"><span>TVA</span><strong id="vat">—</strong></div>
+      <div class="row"><span>Total TTC</span><strong id="ttc">—</strong></div>
+    </div>
+    <button id="copy" disabled>Copier le résultat</button>
+  </section>
+</div>
+<section id="offer">
+  <h2>Tu veux facturer ce montant ?</h2>
+  <p>Crée jusqu’à trois factures par mois sans carte bancaire. Pour modifier une facture enregistrée ou en créer davantage, Solo coûte 9 CHF par mois ou 79 CHF par an.</p>
+  <a class="button" href="/?utm_source=calculateur&amp;utm_medium=outil&amp;utm_campaign=tva">Découvrir FacturaPro →</a>
+</section>
+<article>
+  <h2>Comment passer du HT au TTC ?</h2>
+  <p>Pour une prestation de 500 CHF HT au taux de 8,1 %, multiplie 500 par 0,081. La TVA est de 40,50 CHF. En l’ajoutant au prix de départ, tu obtiens 540,50 CHF TTC.</p>
+  <h2>Comment retrouver le prix hors taxe ?</h2>
+  <p>Divise le prix TTC par 1,081 au taux de 8,1 %. Pour un total de 540,50 CHF, tu retrouves 500 CHF HT. Pour les taux de 2,6 % et de 3,8 %, divise respectivement par 1,026 et 1,038.</p>
+  <p>Le calculateur applique le taux que tu sélectionnes. Vérifie le taux applicable à ton activité auprès de <a href="https://www.estv.admin.ch/fr/taux-de-la-tva-suisse">l’Administration fédérale des contributions</a>.</p>
+</article>
+</main>
+<footer><span>FacturaPro · Suisse</span><a href="/">Retour à FacturaPro</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+let gross=false;
+const format=cents=>(cents/100).toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2})+' CHF';
+function calculate(){
+ const raw=$('price').value.trim();
+ const valid=/^(?:\d{1,9}|\d{1,3}(?:['’\s]\d{3}){1,2})(?:[.,]\d{0,2})?$/.test(raw);
+ $('warning').textContent=valid?'':'Indique un montant positif ou nul, avec deux décimales au maximum.';
+ $('price').setAttribute('aria-invalid',String(!valid));
+ $('copy').disabled=!valid;
+ $('copy').textContent='Copier le résultat';
+ if(!valid){for(const k of ['ht','vat','ttc'])$(k).textContent='—';return}
+ const cents=Math.round(Number(raw.replace(/['’\s]/g,'').replace(',','.'))*100);
+ const rate=Number($('rate').value);
+ const ht=gross?Math.round(cents*1000/(1000+rate)):cents;
+ const ttc=gross?cents:ht+Math.round(ht*rate/1000);
+ $('ht').textContent=format(ht);
+ $('vat').textContent=format(ttc-ht);
+ $('ttc').textContent=format(ttc);
+}
+function setMode(reverse){
+ gross=reverse;
+ $('net').setAttribute('aria-pressed',String(!gross));$('gross').setAttribute('aria-pressed',String(gross));
+ $('amountLabel').textContent=gross?'Montant TTC en CHF':'Montant HT en CHF';
+ calculate();
+}
+$('net').onclick=()=>setMode(false);$('gross').onclick=()=>setMode(true);
+$('price').oninput=$('rate').onchange=calculate;
+$('copy').onclick=async()=>{
+ const summary='HT '+$('ht').textContent+' · TVA '+(Number($('rate').value)/10).toLocaleString('fr-CH')+' % ('+$('vat').textContent+') · TTC '+$('ttc').textContent;
+ try{await navigator.clipboard.writeText(summary);$('copy').textContent='Résultat copié ✓'}
+ catch{window.prompt('Copie le résultat',summary)}
+};
+calculate();
+</script>
+</body>
+</html>
