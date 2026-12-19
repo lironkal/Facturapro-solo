@@ -6,8 +6,13 @@
 <meta name="theme-color" content="#0b0b0c"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<title>FacturaPro — Facturation Suisse</title>
-<meta name="description" content="FacturaPro : logiciel de facturation suisse simple et pas cher. QR-facture suisse, TVA automatique, PDF et envoi par email. 3 factures gratuites par mois."/>
+<title>QR-facture suisse pour indépendants | FacturaPro</title>
+<link rel="canonical" href="https://www.facturapro.ch/"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="FacturaPro | 3 factures gratuites par mois"/>
+<meta property="og:description" content="Teste le calcul de TVA sans compte. Crée et exporte tes factures suisses en PDF. Solo à 9 CHF/mois ou 79 CHF/an."/>
+<meta property="og:url" content="https://www.facturapro.ch/"/>
+<meta name="description" content="Crée tes QR-factures suisses en PDF avec calcul de TVA. 3 factures gratuites par mois sans carte bancaire. FacturaPro Solo à 9 CHF/mois ou 79 CHF/an."/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -285,8 +290,7 @@ html,body{background:#0b0b0c;color:var(--tx);font-family:'DM Sans',sans-serif;mi
   .lp-hero-badges{gap:6px}
   .lp-badge{font-size:11px;padding:5px 10px}
   .lp-btn-primary{font-size:14px;padding:14px 24px}
-  .lp-nav .btn-outline{display:none}
-  .nav-actions .btn-outline{display:none}
+
   /* INVOICE ITEMS */
   .items-header{display:none}
   .item-row{grid-template-columns:1fr 56px 80px 28px;font-size:12px;gap:5px}
@@ -321,10 +325,123 @@ html,body{background:#0b0b0c;color:var(--tx);font-family:'DM Sans',sans-serif;mi
   .btn-save,.btn-email{min-height:52px}
 }
 @media print{#toast{display:none}}
+:root{--m1:#a39f97;--m2:#bbb7af;--bd:rgba(255,255,255,.14)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bd8c2a;outline-offset:3px}
+.public-actions,.fp-start,.fp-demo-header,.fp-examples,.fp-paper-top,.fp-line,.fp-total,.fp-control,.fp-tag{display:flex;align-items:center;gap:12px}
+.lp-nav{padding:0 max(5vw,18px);height:72px}
+.nav-logo{font-size:23px}
+.lp-nav .btn-outline{border:0;color:var(--tx)}
+.fp-cover{background:radial-gradient(ellipse at 72% 42%,#282216 0%,#10100e 48%,#0b0b0c 75%);padding:146px 5vw 78px}
+.fp-grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.06fr 1fr;align-items:center;gap:6%}
+.fp-grid>*{min-width:0}
+.fp-tag,.fp-demo-header span:first-child{font-weight:700;color:var(--gl);text-transform:uppercase;font-size:11px;letter-spacing:2px}
+.fp-tag i{display:grid;place-items:center;width:21px;height:21px;background:#ba3934;color:white;font:700 20px/1 Arial;border-radius:4px}
+.fp-intro h1{font:700 clamp(40px,4.55vw,62px)/1.11 'Playfair Display',Georgia,serif;letter-spacing:-.025em;margin:22px 0 23px;color:#fffaf0;overflow-wrap:anywhere}
+.fp-intro h1 span{color:var(--gl)}
+.fp-intro p{color:#c4c0b9;font-size:18px;line-height:1.6;max-width:465px}
+.fp-start{gap:26px;margin:30px 0 14px;flex-wrap:wrap}
+.lp-btn-primary,.btn-gold,.btn-gold-sm{background:linear-gradient(100deg,#f6d992,#d3a949);font-weight:700}
+.lp-btn-primary{padding:17px 23px;font-size:15px;letter-spacing:0}
+.fp-link,.lp-footer a{color:var(--tx);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--g);border:0;background:none;cursor:pointer}
+.fp-meta,.fp-billing,.fp-demo p,.fp-save{font-size:13px;color:var(--m2);line-height:1.55}
+.fp-demo,.fp-pricing{scroll-margin-top:76px}
+.fp-demo{background:#191918;border:1px solid #4b4538;border-radius:22px;padding:23px;box-shadow:0 24px 70px #0005}
+.fp-demo-header{justify-content:space-between;margin-bottom:16px;color:#d3cabc;font-size:12px}
+.fp-paper{border-radius:12px;background:#fcf9f1;color:#231f19;padding:24px;font-size:14px;font-variant-numeric:tabular-nums}
+.fp-paper-top,.fp-line,.fp-total{justify-content:space-between}
+.fp-paper-top{border-bottom:1px solid #c8c1b3;padding-bottom:19px;margin-bottom:12px}
+.fp-paper-top b{font:700 28px/1.3 'Playfair Display',Georgia,serif}
+.fp-paper-top small{display:block;color:#686358;margin-top:5px;letter-spacing:1px}
+.fp-stamp{border:1px solid #c1aa77;color:#725223;border-radius:4px;padding:5px 8px;letter-spacing:1px;text-transform:uppercase;font-weight:700;font-size:10px}
+.fp-line{min-height:52px;flex-wrap:wrap;gap:6px;padding:5px 0}
+.fp-line strong{text-align:right}
+.fp-control{gap:9px}
+.fp-control input,.fp-control select{font:inherit;font-size:16px;background:white;border:1px solid #b5aa93;border-radius:6px;color:#221e16;padding:8px}
+.fp-control input{width:120px;text-align:right}
+.fp-control input[aria-invalid=true]{border:2px solid #bc3d27}
+.fp-total{border-top:1px solid #c8c1b3;margin-top:12px;padding-top:20px;flex-wrap:wrap;font-weight:700;gap:6px}
+.fp-total output{font-weight:700;font-size:clamp(20px,2vw,26px);color:#66450c}
+.fp-examples{gap:6px;margin:16px 0 12px;flex-wrap:wrap}
+.fp-examples button{font:inherit;cursor:pointer;font-size:13px;border:1px solid #53504b;border-radius:9px;padding:10px 9px;flex:1;color:var(--tx);background:transparent}
+.fp-examples [aria-pressed=true]{color:var(--gl);background:var(--gd);border-color:var(--g)}
+.fp-demo p{text-align:center}
+.fp-pricing{border-block:1px solid var(--bd);background:#101011}
+.lp-section{padding:58px 20px}
+.lp-section-tag{font-size:11px}
+.lp-section .lp-sub{margin-bottom:30px}
+.plan-card{min-width:0}
+.fp-pricing .plan-card{display:flex;flex-direction:column}
+.fp-pricing .plan-features{flex:1}
+.fp-pricing .plan-name{font-size:12px}
+.fp-wide{display:block;width:100%;font-size:14px;padding:13px 9px;color:var(--tx)}
+.fp-save{color:var(--gl);text-align:center;margin-top:12px}
+.fp-billing{text-align:center;max-width:560px;margin:22px auto 0}
+.faq-list{margin:26px auto 0}
+.fp-faq{border-bottom:1px solid var(--bd)}
+.fp-faq summary{padding:13px 0;cursor:pointer;font-weight:700}
+.fp-faq summary::marker{color:var(--g)}
+.fp-faq p{font-size:15px;line-height:1.6;color:var(--m2);padding-bottom:16px}
+.lp-footer{padding-bottom:96px}
+.auth-box .sub{margin-bottom:18px}
+.fp-choice{border:1px solid var(--bdg);border-radius:10px;background:var(--gd);text-align:center;line-height:1.55;font-size:14px;padding:13px;margin-bottom:18px;color:var(--tx)}
+.fp-choice strong{color:var(--gl);display:block;margin-bottom:4px}
+.fp-choice button{margin:8px 0 2px}
+.auth-wrap{padding-bottom:80px}
+.fp-label{display:block;margin-bottom:6px;font-size:13px}
+@media(max-width:940px){
+  .fp-grid{grid-template-columns:1fr;gap:34px;max-width:570px}
+  .fp-cover{padding:112px 5vw 44px}
+  .fp-intro h1{font-size:clamp(36px,7vw,48px)}
+  .fp-intro p{max-width:unset}
+  .nav{height:auto;flex-wrap:wrap;padding:10px 14px;gap:8px}
+}
+@media(max-width:660px){
+  .lp-nav{height:62px;padding:0 12px}
+  .nav-logo{font-size:18px}
+  .public-actions{gap:5px}
+  #lpSignup{display:none}
+  #lpLogin{font-size:12px;padding:6px;letter-spacing:0}
+  .public-actions [data-lang]{padding:7px 6px!important;min-height:30px}
+  .fp-cover{padding:94px 16px 36px}
+  .fp-tag{letter-spacing:1px;font-size:10px;gap:9px}
+  .fp-intro h1{margin:15px 0}
+  .fp-intro p{font-size:16px}
+  .fp-start{gap:14px;margin:20px 0 12px}
+  .fp-start .lp-btn-primary{width:auto;padding:15px 16px}
+  .fp-demo{padding:14px}
+  .fp-paper{padding:15px}
+  .fp-demo-header span:first-child{font-size:10px;letter-spacing:1.25px}
+  .fp-line{font-size:13px}
+  .fp-control{gap:5px}
+  .fp-control select{padding:8px 3px}
+  .fp-examples button{font-size:12px}
+  .lp-section{padding:42px 16px}
+  .plan-card{padding:24px 20px}
+  .pricing-wrap{padding:24px 0 90px}
+  .nav{position:relative}
+  .nav-actions{max-width:100%;align-items:center}
+  .btn-gold-sm{padding:10px}
+  .inv-card{flex-wrap:wrap;overflow-wrap:anywhere}
+  .inv-right{flex-wrap:wrap;max-width:100%}
+  .stats-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .stat-value{overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+  .lp-nav{padding:0 7px}
+  .lp-nav .nav-logo{font-size:16px}
+  #lpLogin{font-size:11px;padding:4px}
+  .public-actions [data-lang]{padding:5px!important}
+  .fp-start .lp-btn-primary{width:100%}
+  .fp-start{justify-content:center}
+  .fp-intro h1{font-size:32px}
+  .fp-demo{padding:10px}
+  .fp-paper{padding:12px}
+}
+
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><main style="max-width:640px;padding:15vh 24px;margin:auto"><h1>FacturaPro · QR-facture suisse</h1><p style="margin:20px 0">3 factures gratuites par mois. Solo à 9 CHF/mois ou 79 CHF/an.</p><noscript>Active JavaScript pour créer une facture ou te connecter.</noscript></main></div>
 <script>
 const SUPABASE_URL='https://gvlmipsqwaiymjtzeejw.supabase.co';
 const SUPABASE_KEY='sb_publishable_WPpOH1UEWHoBpzRs9vpkQA_gkAEqhVq';
@@ -352,8 +469,7 @@ const CONTACT_EMAIL='Liron.kallaba@gmail.com';
 // avec l'email Liron.kallaba@gmail.com → copie l'ID (ex: "xyzabcde") et colle-le ici.
 // Tant que c'est vide, le bouton ouvrira l'app Mail du client en pré-remplissant le message.
 const FORMSPREE_ID='mlgapgzj';
-const{createClient}=supabase;
-const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let state={
   page:'loading',
@@ -365,7 +481,7 @@ let state={
   msg:'',
   saving:false,
   editorTab:'edit',
-  plan:'free',
+  plan:'free',planChecked:false,
   showLimitModal:false,
   lang:(function(){try{return localStorage.getItem('facturapro_lang')||'fr';}catch(e){return 'fr';}})(),
   showLegal:null,
@@ -373,6 +489,8 @@ let state={
   upgradeIntent:(function(){try{return localStorage.getItem('facturapro_upgrade_intent')||null;}catch(e){return null;}})()
 };
 
+if(!['fr','de','en'].includes(state.lang))state.lang='fr';
+if(!['annual','monthly'].includes(state.upgradeIntent))state.upgradeIntent=null;
 const FREE_MONTHLY_LIMIT=3;
 
 // ✅ PATCH STRIPE : ouvre le Payment Link avec attribution du paiement à l'utilisateur.
@@ -383,6 +501,7 @@ function openStripe(url){
   // 🔒 Anti double abonnement : un utilisateur déjà Solo ne repasse pas par la caisse.
   if(state.plan==='solo'){toast(T('soloActive'));return;}
   const u=state.session&&state.session.user;
+  if(!u?.id||!state.planChecked){toast(T('retryPlan'),6500);return;}
   let full=url;
   if(u&&u.email)full+=(full.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(u.email);
   if(u&&u.id)full+=(full.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(u.id);
@@ -441,10 +560,13 @@ async function refreshPlan(opts){
   if(!(opts&&opts.force)&&now-lastPlanRefreshAt<8000)return;
   planRefreshInFlight=true;
   lastPlanRefreshAt=now;
-  const prev=state.plan;
+  const prev=state.plan,wasChecked=state.planChecked;
   try{await loadPlan();}catch(e){console.error('refreshPlan error',e);}
   planRefreshInFlight=false;
-  if(state.plan===prev)return;
+  if(state.plan===prev){
+    if(wasChecked!==state.planChecked&&['dashboard','pricing'].includes(state.page))render();
+    return;
+  }
   if(state.plan==='solo'){
     stopPlanPolling();
     clearUpgradeIntent();
@@ -467,7 +589,6 @@ const LANG={
     email:'Email',password:'Mot de passe',forgotPw:'Mot de passe oublié ?',
     noAccount:'Pas de compte ? Inscris-toi',hasAccount:'Déjà un compte ? Connecte-toi',
     sending:'Envoi en cours...','sending_link':'Envoyer le lien',loading:'Chargement...',
-    accountCreated:'Compte créé ! Vérifie ton email pour confirmer.',
     emailRequired:'Email requis',fieldsRequired:'Email et mot de passe requis',
     resetTitle:'Réinitialiser',resetSub:'Entre ton email, on t\'envoie un lien pour créer un nouveau mot de passe',
     resetSent:'✓ Email envoyé ! Vérifie ta boîte de réception.',
@@ -480,7 +601,6 @@ const LANG={
     deleteConfirm:'Supprimer cette facture ?',
     freePlan:'Plan gratuit',invoicesMonth:'factures ce mois-ci',upgrade:'Passer Solo (9 CHF/mois)',soloPlan:'✨ Plan Solo — Factures illimitées',
     limitTitle:'Limite atteinte',limit3:'Tu as utilisé tes 3 factures gratuites ce mois-ci',
-    limitDesc:'🔥 Offre limitée : -50% sur les 3 premiers mois. 4.50 CHF/mois, puis 9 CHF/mois. Factures illimitées, édition et suppression incluses.',
     goSolo:'Passer au plan Solo',later:'Plus tard',
     invoiceInfo:'Informations',number:'Numéro',date:'Date',dueDate:'Échéance',
     client:'Client',clientName:'Nom',address:'Adresse',city:'Ville NPA',vat:'N° TVA',
@@ -490,43 +610,9 @@ const LANG={
     printPdf:'Imprimer / PDF',saveError:'Erreur lors de l\'enregistrement : ',clientRequired:'Le nom du client est requis',
     pricingTitle:'Choisis ton plan',pricingDesc:'Simple et transparent. Passe Solo quand tu es prêt.',
     free:'Gratuit',solo:'Solo',perMonth:'CHF / mois',currentPlan:'Plan actuel',
-    heroTag:'Facturation Suisse · Le moins cher du marché',
-    heroH1:'Le logiciel de facturation suisse <span style="color:var(--g)">le moins cher</span>, sans compromis',
-    heroSub:'Dès 6.58 CHF/mois. QR-facture native. TVA suisse intégrée. 100% suisse.',
-    badge1:'✓ Sans carte bancaire',badge2:'✓ 3 factures gratuites',badge3:'✓ Annulable à tout moment',
-    heroCta:'Commencer gratuitement →',heroNote:'3 factures gratuites pour tester · Sans engagement',
-    strip1:'Facture en 30 sec',strip2:'QR facture suisse auto',strip3:'Envoi email direct',strip4:'Données sécurisées CH',
-    compareTag:'Comparaison',compareTitle:'Pourquoi payer 3× plus ?',compareSub:'Les autres outils suisses facturent 25 à 35 CHF/mois pour les mêmes fonctions de base.',compareSave:'Économise jusqu\'à 312 CHF/an',compareMonthly:'/mois',
-    beforeTag:'Avant / Après',beforeTitle:'Fini la galère Excel',beforeSub:'Une image vaut mille mots.',beforeLabel:'❌ Avant — Excel',afterLabel:'✅ Après — FacturaPro',sendInvoice:'📧 Envoyer la facture',
-    stepsTag:'Simple comme bonjour',stepsTitle:'Comment ça marche ?',stepsSub:'Pas de formation, pas de manuel. Tu factures en 3 étapes.',
-    step1Title:'Crée ton compte',step1Desc:'Gratuit, sans carte bancaire. Prêt en 30 secondes.',
-    step2Title:'Remplis ta facture',step2Desc:'Nom du client, prestations, TVA suisse calculée automatiquement.',
-    step3Title:'Envoie ou imprime',step3Desc:'PDF ou email directement depuis FacturaPro. QR facture incluse.',
-    benefitsTag:'Pourquoi FacturaPro',benefitsTitle:'Arrête de perdre du temps\navec tes factures',benefitsSub:'Conçu pour les indépendants suisses qui veulent facturer vite et être payés plus vite.',
-    b1Title:'Fini Excel',b1Desc:'Fini les tableaux, les formules cassées, les mises en page qui bougent à chaque impression.',
-    b2Title:'QR facture suisse incluse',b2Desc:'Conforme aux normes Swiss QR Bill, générée automatiquement sur chaque facture.',
-    b3Title:'Envoi email intégré',b3Desc:'Envoie ta facture directement depuis FacturaPro. Zéro copier-coller, zéro galère.',
-    b4Title:'TVA suisse automatique',b4Desc:'8.1%, 3.8%, 2.6% — tu choisis le taux, FacturaPro calcule tout en temps réel.',
-    testiTag:'Ils facturent mieux',testiTitle:'Ce que disent nos utilisateurs',testiSub:'Des indépendants suisses qui ont repris le contrôle de leur facturation.',
-    t1:'"En tant qu\'indépendant, je perdais 2h par semaine sur mes factures. Maintenant c\'est 5 minutes."',t1a:'Marc T.',t1b:'Consultant IT · Lausanne',
-    t2:'"La QR facture est incluse automatiquement. Mes clients paient beaucoup plus vite depuis que je l\'utilise."',t2a:'Sophie R.',t2b:'Graphiste · Genève',
-    t3:'"9 CHF par mois c\'est rien comparé au temps que je gagne. J\'aurais dû passer à FacturaPro bien plus tôt."',t3a:'Luca M.',t3b:'Artisan · Zurich',
-    pricTag:'Tarification',pricTitle:'Simple et transparent',pricSub:'Commence gratuitement. Passe Solo quand tu es prêt. Moins cher qu\'une heure de comptable.',
-    faqTag:'Questions fréquentes',faqTitle:'Tout ce que tu veux savoir',
-    faq1q:'Est-ce vraiment gratuit ?',faq1a:'Oui, 3 factures par mois sans carte bancaire, sans engagement. Aucune surprise.',
-    faq2q:'Puis-je annuler à tout moment ?',faq2a:'Oui. Le plan Solo est sans engagement. Tu annules en un clic, quand tu veux.',
-    faq3q:'La QR facture est-elle conforme ?',faq3a:'Oui, elle respecte la norme Swiss QR Bill officielle, acceptée par toutes les banques suisses.',
-    faq4q:'Mes données sont-elles sécurisées ?',faq4a:'Oui. Serveurs hébergés en Europe, chiffrement SSL, accès protégé par authentification.',
-    faq5q:'Comment passer au plan Solo ?',faq5a:'Un clic depuis ton tableau de bord. Le paiement est sécurisé via Stripe.',
-    ctaTitle:'Prêt à facturer en 30 secondes ?',ctaDesc:'Rejoins les indépendants suisses qui ont arrêté de perdre du temps avec leurs factures.',
-    ctaBtn:'Créer mon compte gratuit →',ctaSub:'Sans carte bancaire · 3 factures gratuites · Annulable à tout moment',
     footerBy:'Site créé par',footerAgency:'Agencyone',footerAgencyDesc:'Agence de création & marketing',
     google:'Continuer avec Google',forgotPwLabel:'Mot de passe oublié',
-    planFeatFree:['3 factures par mois','Création uniquement (édition et suppression en plan Solo)','Export PDF','TVA suisse intégrée','Stockage sécurisé'],
-    planFeatSolo:['Factures illimitées','Modifier et supprimer tes factures','Relances de paiement auto (bientôt)','Export PDF premium','QR-facture Suisse native','Support prioritaire'],
     annualLabel:'Annuel',monthlyLabel:'Mensuel',annualPrice:'79',annualPerYear:'CHF / an',annualEquiv:'soit 6.58 CHF/mois',annualSave:'Économise 29 CHF',payAnnual:'Payer annuellement',payMonthly:'Mensuel · 9 CHF/mois',soloActive:'✨ Plan Solo actif',manageSub:'Gérer mon abonnement',manageSubFallback:'Pour gérer ou annuler ton abonnement, écris-nous à {email} et on s\'en occupe rapidement.',soloWelcome:'🎉 Bienvenue dans le plan Solo ! Factures illimitées activées.',soloEnded:'Ton plan Solo a pris fin : tu es repassé au plan gratuit.',paymentPending:'Paiement Stripe ouvert dans un nouvel onglet. Reviens ici après le paiement, ton plan Solo s\'activera automatiquement.',intentSoloTitle:'Tu voulais passer Solo ?',intentSoloDesc:'Ton compte est prêt. Finalise ton abonnement Solo quand tu veux, sans engagement.',
-    beforeItems:['😤 2h perdues','🐛 Formules cassées','😵 Mise en page qui part'],
-    afterItems:['⚡ 30 secondes chrono','✓ TVA calculée auto','✓ QR facture incluse'],
     cguLink:'Conditions générales',mentionsLink:'Mentions légales',
     cguTitle:'Conditions Générales d\'Utilisation',
     cguContent:`<h3>1. Objet du service</h3>
@@ -572,7 +658,6 @@ const LANG={
     email:'E-Mail',password:'Passwort',forgotPw:'Passwort vergessen?',
     noAccount:'Kein Konto? Registrieren',hasAccount:'Bereits ein Konto? Anmelden',
     sending:'Wird gesendet...','sending_link':'Link senden',loading:'Laden...',
-    accountCreated:'Konto erstellt! Bitte E-Mail bestätigen.',
     emailRequired:'E-Mail erforderlich',fieldsRequired:'E-Mail und Passwort erforderlich',
     resetTitle:'Zurücksetzen',resetSub:'Gib deine E-Mail ein, wir schicken dir einen Link.',
     resetSent:'✓ E-Mail gesendet! Posteingang prüfen.',
@@ -585,7 +670,6 @@ const LANG={
     deleteConfirm:'Diese Rechnung löschen?',
     freePlan:'Kostenloser Plan',invoicesMonth:'Rechnungen diesen Monat',upgrade:'Zu Solo wechseln (9 CHF/Mt.)',soloPlan:'✨ Solo-Plan — Unbegrenzte Rechnungen',
     limitTitle:'Limit erreicht',limit3:'Du hast deine 3 kostenlosen Rechnungen diesen Monat aufgebraucht',
-    limitDesc:'🔥 Begrenztes Angebot: -50% in den ersten 3 Monaten. 4.50 CHF/Monat, dann 9 CHF/Monat. Unbegrenzte Rechnungen, Bearbeitung und Löschung inklusive.',
     goSolo:'Zum Solo-Plan wechseln',later:'Später',
     invoiceInfo:'Informationen',number:'Nummer',date:'Datum',dueDate:'Fälligkeitsdatum',
     client:'Kunde',clientName:'Name',address:'Adresse',city:'PLZ Ort',vat:'MwSt.-Nr.',
@@ -595,43 +679,9 @@ const LANG={
     printPdf:'Drucken / PDF',saveError:'Fehler beim Speichern: ',clientRequired:'Kundenname erforderlich',
     pricingTitle:'Plan wählen',pricingDesc:'Einfach und transparent.',
     free:'Kostenlos',solo:'Solo',perMonth:'CHF / Monat',currentPlan:'Aktueller Plan',
-    heroTag:'Schweizer Rechnungsstellung · Am günstigsten',
-    heroH1:'Die <span style="color:var(--g)">günstigste</span> Schweizer Rechnungssoftware, ohne Kompromisse',
-    heroSub:'Ab 6.58 CHF/Monat. Swiss QR-Rechnung nativ. MwSt. automatisch. 100% Schweizer.',
-    badge1:'✓ Ohne Kreditkarte',badge2:'✓ 3 kostenlose Rechnungen',badge3:'✓ Jederzeit kündbar',
-    heroCta:'Kostenlos starten →',heroNote:'3 kostenlose Rechnungen zum Testen · Keine Verpflichtung',
-    strip1:'Rechnung in 30 Sek.',strip2:'Schweizer QR-Rechnung auto',strip3:'Direkter E-Mail-Versand',strip4:'Sichere Daten CH',
-    compareTag:'Vergleich',compareTitle:'Warum 3× mehr zahlen?',compareSub:'Andere Schweizer Tools verlangen 25 bis 35 CHF/Monat für dieselben Grundfunktionen.',compareSave:'Spare bis zu 312 CHF/Jahr',compareMonthly:'/Monat',
-    beforeTag:'Vorher / Nachher',beforeTitle:'Schluss mit Excel-Chaos',beforeSub:'Ein Bild sagt mehr als tausend Worte.',beforeLabel:'❌ Vorher — Excel',afterLabel:'✅ Nachher — FacturaPro',sendInvoice:'📧 Rechnung senden',
-    stepsTag:'Ganz einfach',stepsTitle:'Wie funktioniert es?',stepsSub:'Keine Schulung, kein Handbuch. In 3 Schritten zur Rechnung.',
-    step1Title:'Konto erstellen',step1Desc:'Kostenlos, ohne Kreditkarte. In 30 Sekunden bereit.',
-    step2Title:'Rechnung ausfüllen',step2Desc:'Kunde, Leistungen, Schweizer MwSt. automatisch berechnet.',
-    step3Title:'Senden oder drucken',step3Desc:'PDF oder E-Mail direkt aus FacturaPro. QR-Rechnung inklusive.',
-    benefitsTag:'Warum FacturaPro',benefitsTitle:'Hör auf, Zeit mit\ndeinen Rechnungen zu verlieren',benefitsSub:'Entwickelt für Schweizer Selbstständige, die schnell fakturieren und schneller bezahlt werden wollen.',
-    b1Title:'Kein Excel mehr',b1Desc:'Keine Tabellen, keine defekten Formeln, kein Layout das sich verschiebt.',
-    b2Title:'Schweizer QR-Rechnung inklusive',b2Desc:'Konforme Swiss QR Bill, automatisch auf jeder Rechnung generiert.',
-    b3Title:'E-Mail-Versand integriert',b3Desc:'Sende deine Rechnung direkt aus FacturaPro. Null Copy-Paste.',
-    b4Title:'MwSt. automatisch',b4Desc:'8.1%, 3.8%, 2.6% — du wählst den Satz, FacturaPro berechnet alles.',
-    testiTag:'Ihre Erfahrungen',testiTitle:'Was unsere Nutzer sagen',testiSub:'Schweizer Selbstständige, die ihre Rechnungsstellung wieder im Griff haben.',
-    t1:'"Als Selbstständiger verlor ich 2h pro Woche mit Rechnungen. Jetzt sind es 5 Minuten."',t1a:'Marc T.',t1b:'IT-Berater · Lausanne',
-    t2:'"Die QR-Rechnung ist automatisch dabei. Meine Kunden zahlen viel schneller."',t2a:'Sophie R.',t2b:'Grafikerin · Genf',
-    t3:'"9 CHF pro Monat ist nichts im Vergleich zur Zeit, die ich spare."',t3a:'Luca M.',t3b:'Handwerker · Zürich',
-    pricTag:'Preise',pricTitle:'Einfach und transparent',pricSub:'Kostenlos starten. Zu Solo wechseln wenn bereit. Günstiger als eine Stunde Buchhalter.',
-    faqTag:'Häufige Fragen',faqTitle:'Alles was du wissen möchtest',
-    faq1q:'Ist es wirklich kostenlos?',faq1a:'Ja, 3 Rechnungen pro Monat ohne Kreditkarte, ohne Verpflichtung.',
-    faq2q:'Kann ich jederzeit kündigen?',faq2a:'Ja. Der Solo-Plan ist ohne Verpflichtung. Kündigung mit einem Klick.',
-    faq3q:'Ist die QR-Rechnung konform?',faq3a:'Ja, sie entspricht dem offiziellen Swiss QR Bill Standard, akzeptiert von allen Schweizer Banken.',
-    faq4q:'Sind meine Daten sicher?',faq4a:'Ja. Server in Europa, SSL-Verschlüsselung, geschützter Zugang.',
-    faq5q:'Wie wechsle ich zum Solo-Plan?',faq5a:'Ein Klick aus deinem Dashboard. Zahlung sicher über Stripe.',
-    ctaTitle:'Bereit in 30 Sekunden zu fakturieren?',ctaDesc:'Schliesse dich Schweizer Selbstständigen an, die aufgehört haben, Zeit mit Rechnungen zu verlieren.',
-    ctaBtn:'Kostenloses Konto erstellen →',ctaSub:'Ohne Kreditkarte · 3 kostenlose Rechnungen · Jederzeit kündbar',
     footerBy:'Website erstellt von',footerAgency:'Agencyone',footerAgencyDesc:'Agentur für Kreation & Marketing',
     google:'Mit Google fortfahren',forgotPwLabel:'Passwort zurücksetzen',
-    planFeatFree:['3 Rechnungen pro Monat','Nur Erstellung (Bearbeiten & Löschen im Solo-Plan)','PDF-Export','Schweizer MwSt. integriert','Sicherer Speicher'],
-    planFeatSolo:['Unbegrenzte Rechnungen','Rechnungen bearbeiten und löschen','Automatische Zahlungserinnerungen (bald)','Premium PDF-Export','Schweizer QR-Rechnung nativ','Prioritätssupport'],
     annualLabel:'Jährlich',monthlyLabel:'Monatlich',annualPrice:'79',annualPerYear:'CHF / Jahr',annualEquiv:'das sind 6.58 CHF/Monat',annualSave:'Spare 29 CHF',payAnnual:'Jährlich zahlen',payMonthly:'Monatlich · 9 CHF/Monat',soloActive:'✨ Solo-Plan aktiv',manageSub:'Abonnement verwalten',manageSubFallback:'Um dein Abonnement zu verwalten oder zu kündigen, schreib uns an {email} und wir erledigen es rasch.',soloWelcome:'🎉 Willkommen im Solo-Plan! Unbegrenzte Rechnungen aktiviert.',soloEnded:'Dein Solo-Plan ist beendet: Du bist wieder im kostenlosen Plan.',paymentPending:'Stripe-Zahlung in neuem Tab geöffnet. Kehre nach der Zahlung hierher zurück, dein Solo-Plan wird automatisch aktiviert.',intentSoloTitle:'Du wolltest zu Solo wechseln?',intentSoloDesc:'Dein Konto ist bereit. Schliesse dein Solo-Abonnement ab, wann du willst, ohne Verpflichtung.',
-    beforeItems:['😤 2h verloren','🐛 Defekte Formeln','😵 Layout verschoben'],
-    afterItems:['⚡ 30 Sekunden','✓ MwSt. automatisch','✓ QR-Rechnung dabei'],
     cguLink:'AGB',mentionsLink:'Impressum',
     cguTitle:'Allgemeine Geschäftsbedingungen (AGB)',
     cguContent:`<h3>1. Gegenstand des Dienstes</h3>
@@ -677,7 +727,6 @@ const LANG={
     email:'Email',password:'Password',forgotPw:'Forgot password?',
     noAccount:'No account? Sign up',hasAccount:'Already have an account? Sign in',
     sending:'Sending...','sending_link':'Send link',loading:'Loading...',
-    accountCreated:'Account created! Check your email to confirm.',
     emailRequired:'Email required',fieldsRequired:'Email and password required',
     resetTitle:'Reset password',resetSub:'Enter your email and we\'ll send you a reset link.',
     resetSent:'✓ Email sent! Check your inbox.',
@@ -690,7 +739,6 @@ const LANG={
     deleteConfirm:'Delete this invoice?',
     freePlan:'Free plan',invoicesMonth:'invoices this month',upgrade:'Go Solo (9 CHF/mo)',soloPlan:'✨ Solo Plan — Unlimited invoices',
     limitTitle:'Limit reached',limit3:'You\'ve used your 3 free invoices this month',
-    limitDesc:'🔥 Limited offer: -50% for the first 3 months. 4.50 CHF/mo, then 9 CHF/mo. Unlimited invoices, editing and deletion included.',
     goSolo:'Upgrade to Solo',later:'Later',
     invoiceInfo:'Details',number:'Number',date:'Date',dueDate:'Due date',
     client:'Client',clientName:'Name',address:'Address',city:'City / ZIP',vat:'VAT No.',
@@ -700,43 +748,9 @@ const LANG={
     printPdf:'Print / PDF',saveError:'Error saving: ',clientRequired:'Client name is required',
     pricingTitle:'Choose your plan',pricingDesc:'Simple and transparent.',
     free:'Free',solo:'Solo',perMonth:'CHF / month',currentPlan:'Current plan',
-    heroTag:'Swiss Invoicing · Cheapest on the market',
-    heroH1:'The <span style="color:var(--g)">cheapest</span> Swiss invoicing software, no compromises',
-    heroSub:'From 6.58 CHF/month. Native Swiss QR-bill. VAT automatic. 100% Swiss.',
-    badge1:'✓ No credit card',badge2:'✓ 3 free invoices',badge3:'✓ Cancel anytime',
-    heroCta:'Start for free →',heroNote:'3 free invoices to try · No commitment',
-    strip1:'Invoice in 30 sec',strip2:'Swiss QR invoice auto',strip3:'Direct email sending',strip4:'Secure data CH',
-    compareTag:'Comparison',compareTitle:'Why pay 3× more?',compareSub:'Other Swiss tools charge 25 to 35 CHF/month for the same core features.',compareSave:'Save up to 312 CHF/year',compareMonthly:'/mo',
-    beforeTag:'Before / After',beforeTitle:'No more Excel chaos',beforeSub:'A picture is worth a thousand words.',beforeLabel:'❌ Before — Excel',afterLabel:'✅ After — FacturaPro',sendInvoice:'📧 Send invoice',
-    stepsTag:'Dead simple',stepsTitle:'How does it work?',stepsSub:'No training, no manual. Invoice in 3 steps.',
-    step1Title:'Create your account',step1Desc:'Free, no credit card. Ready in 30 seconds.',
-    step2Title:'Fill in your invoice',step2Desc:'Client name, services, Swiss VAT calculated automatically.',
-    step3Title:'Send or print',step3Desc:'PDF or email directly from FacturaPro. QR invoice included.',
-    benefitsTag:'Why FacturaPro',benefitsTitle:'Stop wasting time\non your invoices',benefitsSub:'Built for Swiss freelancers who want to invoice fast and get paid faster.',
-    b1Title:'No more Excel',b1Desc:'No more spreadsheets, broken formulas, or layouts that shift on every print.',
-    b2Title:'Swiss QR invoice included',b2Desc:'Swiss QR Bill compliant, generated automatically on every invoice.',
-    b3Title:'Email sending built-in',b3Desc:'Send your invoice directly from FacturaPro. Zero copy-paste.',
-    b4Title:'Automatic VAT',b4Desc:'8.1%, 3.8%, 2.6% — you pick the rate, FacturaPro calculates everything.',
-    testiTag:'Happy users',testiTitle:'What our users say',testiSub:'Swiss freelancers who took back control of their invoicing.',
-    t1:'"As a freelancer, I used to lose 2h a week on invoices. Now it\'s 5 minutes."',t1a:'Marc T.',t1b:'IT Consultant · Lausanne',
-    t2:'"The QR invoice is included automatically. My clients pay much faster now."',t2a:'Sophie R.',t2b:'Graphic Designer · Geneva',
-    t3:'"9 CHF a month is nothing compared to the time I save."',t3a:'Luca M.',t3b:'Craftsman · Zurich',
-    pricTag:'Pricing',pricTitle:'Simple and transparent',pricSub:'Start free. Go Solo when ready. Less than one hour with an accountant.',
-    faqTag:'FAQ',faqTitle:'Everything you need to know',
-    faq1q:'Is it really free?',faq1a:'Yes, 3 invoices per month with no credit card and no commitment.',
-    faq2q:'Can I cancel anytime?',faq2a:'Yes. The Solo plan has no commitment. Cancel with one click, anytime.',
-    faq3q:'Is the QR invoice compliant?',faq3a:'Yes, it follows the official Swiss QR Bill standard, accepted by all Swiss banks.',
-    faq4q:'Is my data secure?',faq4a:'Yes. Servers in Europe, SSL encryption, protected access.',
-    faq5q:'How do I upgrade to Solo?',faq5a:'One click from your dashboard. Payment securely handled by Stripe.',
-    ctaTitle:'Ready to invoice in 30 seconds?',ctaDesc:'Join Swiss freelancers who stopped wasting time on invoices.',
-    ctaBtn:'Create my free account →',ctaSub:'No credit card · 3 free invoices · Cancel anytime',
     footerBy:'Website created by',footerAgency:'Agencyone',footerAgencyDesc:'Creative & marketing agency',
     google:'Continue with Google',forgotPwLabel:'Forgot password',
-    planFeatFree:['3 invoices per month','Creation only (edit & delete in Solo plan)','PDF export','Swiss VAT built-in','Secure storage'],
-    planFeatSolo:['Unlimited invoices','Edit and delete your invoices','Automatic payment reminders (soon)','Premium PDF export','Native Swiss QR invoice','Priority support'],
     annualLabel:'Annual',monthlyLabel:'Monthly',annualPrice:'79',annualPerYear:'CHF / year',annualEquiv:'equals 6.58 CHF/month',annualSave:'Save 29 CHF',payAnnual:'Pay annually',payMonthly:'Monthly · 9 CHF/month',soloActive:'✨ Solo plan active',manageSub:'Manage my subscription',manageSubFallback:'To manage or cancel your subscription, email us at {email} and we will take care of it quickly.',soloWelcome:'🎉 Welcome to the Solo plan! Unlimited invoices activated.',soloEnded:'Your Solo plan has ended: you are back on the free plan.',paymentPending:'Stripe checkout opened in a new tab. Come back here after paying and your Solo plan will activate automatically.',intentSoloTitle:'Ready to go Solo?',intentSoloDesc:'Your account is ready. Complete your Solo subscription whenever you like, no commitment.',
-    beforeItems:['😤 2h wasted','🐛 Broken formulas','😵 Layout shifts'],
-    afterItems:['⚡ 30 seconds','✓ VAT auto-calculated','✓ QR invoice included'],
     cguLink:'Terms of Service',mentionsLink:'Legal Notice',
     cguTitle:'Terms of Service',
     cguContent:`<h3>1. Service Description</h3>
@@ -777,6 +791,80 @@ const LANG={
 <p>Website created by <strong>Agencyone</strong> — Creative &amp; marketing agency</p>`,
   }
 };
+const COPY={
+  fr:{
+    heroTag:'Indépendants et artisans suisses',
+    heroH1:'Ta <span>QR-facture suisse</span> prête à envoyer.',
+    heroSub:'Saisis tes prestations et choisis la TVA. Ajoute ton IBAN et tes coordonnées pour inclure le QR de paiement dans le PDF.',
+    heroCta:'Créer mon compte gratuit',seePlans:'Voir les tarifs',heroNote:'3 factures gratuites par mois · Sans carte bancaire',
+    demoTitle:'Démo interactive',noAccountDemo:'Sans inscription',invoiceLabel:'Facture',example:'Exemple',
+    amountLabel:'Montant HT',serviceLabel:'Prestation',taxLabel:'TVA',
+    exampleJobs:['Photo','Nettoyage','Conseil'],servicesDemo:['Reportage photo','Entretien de bureaux','Mission de conseil'],
+    demoHint:'Change le montant ou la TVA pour voir le total. Rien n’est enregistré.',demoError:'Entre un montant positif avec deux décimales au maximum.',
+    pricTag:'Tarifs',pricTitle:'Combien de factures envoies-tu par mois ?',pricSub:'Jusqu’à trois, tu peux rester sur le plan gratuit. Pour en créer davantage ou corriger une facture enregistrée, choisis Solo.',
+    planFeatFree:['3 factures par mois','Calcul de la TVA et export PDF','Option QR avec IBAN valide','Création uniquement, sans modification ni suppression après enregistrement'],
+    planFeatSolo:['Factures illimitées','Modification et suppression','Calcul de la TVA et export PDF','Option QR avec IBAN valide'],
+    billingNote:'Solo se renouvelle chaque mois ou chaque année. Sur Stripe, le nom affiché est Klbgroup. Tu peux résilier à tout moment depuis le tableau de bord. Ton accès reste actif jusqu’à la fin de la période payée.',
+    faqTag:'Questions fréquentes',faq1q:'Dois-je entrer ma carte pour essayer ?',faq1a:'Non. Tu peux créer trois factures chaque mois. Seul un paiement confirmé sur Stripe active l’abonnement Solo.',
+    faq2q:'Que se passe-t-il à la quatrième facture ?',faq2a:'Tu peux attendre le mois suivant ou choisir Solo. Il n’y a aucun passage automatique au plan payant.',
+    faq3q:'Comment ajouter la partie paiement QR ?',faq3a:'Dans les réglages, renseigne les coordonnées de ton entreprise et un IBAN suisse valide. Ajoute les coordonnées du client et vérifie le PDF avant l’envoi.',
+    faq4q:'Que coûte la formule annuelle ?',faq4a:'Tu paies 79 CHF en une fois pour douze mois, contre 108 CHF en douze mensualités de 9 CHF. Tu économises 29 CHF sur un an.',
+    faq5q:'Comment résilier Solo ?',faq5a:'Ouvre « Gérer mon abonnement » dans ton tableau de bord. La résiliation prend effet à la fin de la période déjà payée.',
+    ctaTitle:'Crée ta première facture',ctaBtn:'Commencer gratuitement',
+    afterAuth:'Le compte est gratuit. Tu confirmeras le paiement sur Stripe depuis ton tableau de bord.',stayFree:'Continuer avec le plan gratuit',
+    limitDesc:'Solo permet de créer, modifier et supprimer des factures sans limite. Choisis ta formule ou reste sur le plan gratuit.',
+    editSolo:'Modifier et supprimer avec Solo',editTitle:'Fonction Solo',upgrade:'Voir les deux formules Solo',
+    intentSoloTitle:'Finalise ton abonnement Solo',intentSoloDesc:'Le paiement s’ouvre sur Stripe sous le nom Klbgroup. Ton compte reste gratuit tant que tu n’as pas payé.',
+    retryPlan:'Impossible de vérifier ton abonnement. Actualise la page avant de payer.',or:'OU',serviceError:'Connexion indisponible. Actualise la page pour réessayer.',invalidEmail:'Vérifie ton adresse e-mail.',
+    invalidLogin:'Adresse e-mail ou mot de passe incorrect.',emailPending:'Vérifie le lien de confirmation reçu par e-mail.',accountCreated:'Consulte tes e-mails et tes spams pour confirmer ton compte. Si tu as déjà un compte, connecte-toi.',
+    annualSave:'29 CHF économisés par an',payAnnual:'Annuel',paymentPending:'Vérifie le montant sur Stripe, puis reviens ici après le paiement.'
+  },
+  de:{
+    heroTag:'Für Selbstständige in der Schweiz',heroH1:'Deine <span>Schweizer QR-Rechnung</span> ist versandbereit.',
+    heroSub:'Leistungen erfassen, Mehrwertsteuersatz auswählen und die Rechnung als PDF exportieren. Mit Adresse und IBAN kannst du den QR-Zahlteil hinzufügen.',
+    heroCta:'Kostenloses Konto erstellen',seePlans:'Preise',heroNote:'3 kostenlose Rechnungen pro Monat · Ohne Kreditkarte',
+    demoTitle:'Interaktive Demo',noAccountDemo:'Ohne Anmeldung',invoiceLabel:'Rechnung',example:'Beispiel',amountLabel:'Nettobetrag',serviceLabel:'Leistung',taxLabel:'MwSt.',
+    exampleJobs:['Foto','Reinigung','Beratung'],servicesDemo:['Fotoreportage','Büroreinigung','Beratung'],
+    demoHint:'Ändere Betrag oder Steuersatz. Es wird nichts gespeichert.',demoError:'Positiven Betrag mit höchstens zwei Nachkommastellen eingeben.',
+    pricTag:'Preise',pricTitle:'Wie viele Rechnungen schreibst du im Monat?',pricSub:'Bis zu drei sind kostenlos. Mit Solo kannst du mehr Rechnungen schreiben und gespeicherte Rechnungen bearbeiten.',
+    planFeatFree:['3 Rechnungen pro Monat','MwSt. und PDF-Export','QR-Zahlteil mit gültiger IBAN','Erstellen ohne nachträgliches Bearbeiten oder Löschen'],
+    planFeatSolo:['Unbegrenzte Rechnungen','Bearbeiten und Löschen','MwSt. und PDF-Export','QR-Zahlteil mit gültiger IBAN'],
+    billingNote:'Solo verlängert sich monatlich oder jährlich. Auf Stripe erscheint der Name Klbgroup. Im Dashboard zum Ende der bezahlten Periode kündbar.',
+    faqTag:'Häufige Fragen',faq1q:'Brauche ich eine Kreditkarte?',faq1a:'Nein. Erst die Zahlung auf Stripe aktiviert Solo.',
+    faq2q:'Was passiert bei der vierten Rechnung?',faq2a:'Warte bis zum nächsten Monat oder wähle Solo. Es gibt keinen automatischen Wechsel.',
+    faq3q:'Wie füge ich den QR-Zahlteil hinzu?',faq3a:'Ergänze Firmendaten und gültige Schweizer IBAN in den Einstellungen. Füge die Kundendaten hinzu und prüfe das PDF vor dem Versand.',
+    faq4q:'Was kostet das Jahresabo?',faq4a:'79 CHF im Voraus statt 108 CHF in zwölf Monatsraten. Du sparst 29 CHF pro Jahr.',
+    faq5q:'Wie kündige ich Solo?',faq5a:'Über die Aboverwaltung im Dashboard zum Ende der bezahlten Periode.',
+    ctaTitle:'Erstelle deine erste Rechnung',ctaBtn:'Kostenlos starten',afterAuth:'Das Konto ist kostenlos. Bestätige die Zahlung danach über das Dashboard auf Stripe.',stayFree:'Kostenlos fortfahren',
+    limitDesc:'Erstelle, bearbeite und lösche unbegrenzt Rechnungen mit Solo. Wähle einen Tarif oder bleib beim kostenlosen Plan.',editSolo:'Mit Solo bearbeiten und löschen',editTitle:'Solo-Funktion',upgrade:'Beide Solo-Tarife ansehen',
+    intentSoloTitle:'Schliesse dein Solo-Abo ab',intentSoloDesc:'Bei Stripe erscheint Klbgroup. Bis zur Zahlung ist dein Konto kostenlos.',
+    retryPlan:'Abo konnte nicht geprüft werden. Lade die Seite vor der Zahlung neu.',or:'ODER',serviceError:'Anmeldung nicht verfügbar. Bitte Seite neu laden.',invalidEmail:'Überprüfe deine E-Mail-Adresse.',invalidLogin:'E-Mail oder Passwort falsch.',emailPending:'Bestätige zuerst deine E-Mail-Adresse.',accountCreated:'Prüfe dein Postfach und den Spamordner. Melde dich an, falls du bereits ein Konto hast.',
+    annualSave:'29 CHF pro Jahr sparen',payAnnual:'Jährlich',paymentPending:'Prüfe den Betrag auf Stripe und kehre nach der Zahlung hierher zurück.'
+  },
+  en:{
+    heroTag:'For freelancers in Switzerland',heroH1:'Your <span>Swiss QR invoice</span> is ready to send.',
+    heroSub:'Add your services, select your VAT rate and export a PDF. Enter your business details and IBAN to add a QR payment section.',
+    heroCta:'Create my free account',seePlans:'See pricing',heroNote:'3 free invoices per month · No card required',
+    demoTitle:'Interactive demo',noAccountDemo:'No sign-up',invoiceLabel:'Invoice',example:'Sample',amountLabel:'Net amount',serviceLabel:'Service',taxLabel:'VAT',
+    exampleJobs:['Photo','Cleaning','Consulting'],servicesDemo:['Photo shoot','Office cleaning','Consulting project'],
+    demoHint:'Try a different amount or VAT rate. Nothing is saved.',demoError:'Enter a positive amount with up to two decimal places.',
+    pricTag:'Pricing',pricTitle:'How many invoices do you send each month?',pricSub:'Create up to three for free. Choose Solo to create more or correct saved invoices.',
+    planFeatFree:['3 invoices per month','VAT calculation and PDF export','QR payment section with a valid IBAN','Create only. No editing or deletion after saving.'],
+    planFeatSolo:['Unlimited invoices','Edit and delete saved invoices','VAT calculation and PDF export','QR payment section with a valid IBAN'],
+    billingNote:'Solo renews monthly or annually. Stripe displays the name Klbgroup. Cancel from your dashboard at the end of the paid period.',
+    faqTag:'Frequently asked questions',faq1q:'Do I need a credit card?',faq1a:'No. Solo only starts after payment on Stripe.',
+    faq2q:'What happens at the fourth invoice?',faq2a:'Wait until next month or choose Solo. You will never be upgraded automatically.',
+    faq3q:'How do I add a QR payment section?',faq3a:'Enter your company details and a valid Swiss IBAN in settings. Add your customer’s details and check the PDF before sending.',
+    faq4q:'What does the yearly plan cost?',faq4a:'Pay CHF 79 upfront instead of CHF 108 over twelve monthly payments. Save CHF 29 per year.',
+    faq5q:'How do I cancel Solo?',faq5a:'Manage your subscription from your dashboard. Cancellation takes effect at the end of the paid period.',
+    ctaTitle:'Create your first invoice',ctaBtn:'Start for free',afterAuth:'Your account is free. Confirm your payment on Stripe from your dashboard after signing in.',stayFree:'Continue with the free plan',
+    limitDesc:'Create, edit and delete unlimited invoices with Solo. Choose a billing period or stay on the free plan.',editSolo:'Edit and delete with Solo',editTitle:'Solo feature',upgrade:'Compare Solo plans',
+    intentSoloTitle:'Complete your Solo subscription',intentSoloDesc:'Stripe displays Klbgroup. Your account is free until you pay.',
+    retryPlan:'Could not check your plan. Refresh the page before paying.',or:'OR',serviceError:'Sign-in is unavailable. Reload the page to try again.',invalidEmail:'Check your email address.',invalidLogin:'Incorrect email or password.',emailPending:'Please confirm your email first.',accountCreated:'Check your email and spam folder for a confirmation link. If you already have an account, sign in.',
+    annualSave:'Save CHF 29 per year',payAnnual:'Annual',paymentPending:'Check the amount on Stripe and return here after payment.'
+  }
+};
+for(const lang of Object.keys(COPY))Object.assign(LANG[lang],COPY[lang]);
 function T(key){return(LANG[state.lang]||LANG.fr)[key]||(LANG.fr)[key]||key;}
 
 /* ---------- UTILS ---------- */
@@ -1172,7 +1260,12 @@ function fmtDate(d){
 }
 
 /* ---------- RENDER ROOT ---------- */
+let lastScreen='';
 function render(){
+  document.documentElement.lang=state.lang;
+  const changed=lastScreen!==state.page;
+  lastScreen=state.page;
+  if(changed)window.scrollTo(0,0);
   const app=document.getElementById('app');
   switch(state.page){
     case 'loading':app.innerHTML=renderLoading();break;
@@ -1217,242 +1310,126 @@ function renderLangSwitcher(){
 
 /* ---------- LANDING PAGE ---------- */
 function renderLanding(){
-  return `
-  <nav class="lp-nav">
-    <div class="nav-logo" id="lpLogo">Factura<span style="color:var(--g)">Pro</span></div>
-    <div style="display:flex;gap:10px;align-items:center">
+  return `<nav class="lp-nav">
+    <div class="nav-logo" id="lpLogo">Factura<span>Pro</span></div>
+    <div class="public-actions">
       ${renderLangSwitcher()}
       <button class="btn-sm btn-outline" id="lpLogin">${T('login')}</button>
       <button class="btn-gold-sm" id="lpSignup">${T('startFree')}</button>
     </div>
   </nav>
-
-  <!-- HERO -->
-  <section class="lp-hero-section">
-    <span class="lp-hero-tag">${T('heroTag')}</span>
-    <h1 class="lp-hero-h1">${T('heroH1')}</h1>
-    <p class="lp-hero-sub">${T('heroSub')}</p>
-    <div class="lp-hero-badges">
-      <span class="lp-badge">${T('badge1')}</span>
-      <span class="lp-badge">${T('badge2')}</span>
-      <span class="lp-badge">${T('badge3')}</span>
+  <main>
+  <section class="fp-cover">
+    <div class="fp-grid">
+      <div class="fp-intro">
+        <span class="fp-tag"><i aria-hidden="true">+</i>${T('heroTag')}</span>
+        <h1>${T('heroH1')}</h1>
+        <p>${T('heroSub')}</p>
+        <div class="fp-start">
+          <button class="lp-btn-primary" id="lpHeroCta">${T('heroCta')}</button>
+          <a href="#tarifs" class="fp-link">${T('seePlans')} ↓</a>
+        </div>
+        <div class="fp-meta">${T('heroNote')}</div>
+      </div>
+      <section class="fp-demo" id="demo" aria-label="${T('demoTitle')}">
+        <div class="fp-demo-header"><span>${T('demoTitle')}</span><span>${T('noAccountDemo')}</span></div>
+        <div class="fp-paper">
+          <div class="fp-paper-top"><div><b>${T('invoiceLabel')}</b><small>N° FP–042</small></div>
+          <span class="fp-stamp">${T('example')}</span></div>
+          <div class="fp-line"><span>${T('serviceLabel')}</span><strong id="demoService"></strong></div>
+          <div class="fp-line"><label for="demoAmount">${T('amountLabel')}</label>
+            <span class="fp-control"><input id="demoAmount" value="500" type="text" maxlength="10" inputmode="decimal" autocomplete="off" aria-describedby="demoHelp"> CHF</span></div>
+          <div class="fp-line"><label for="demoRate">${T('taxLabel')}</label>
+            <span class="fp-control"><select id="demoRate">${[0,2.6,3.8,8.1].map(v=>`<option value="${v}" ${v===8.1?'selected':''}>${v} %</option>`).join('')}</select>
+            <span id="demoTax"></span></span></div>
+          <div class="fp-total"><span>${T('totalTtc')}</span><output id="demoTotal" for="demoAmount demoRate" aria-live="polite"></output></div>
+        </div>
+        <div class="fp-examples" role="group" aria-label="${T('demoTitle')}">
+          ${T('exampleJobs').map((x,i)=>`<button type="button" data-job="${i}" aria-pressed="${i===0}">${x}</button>`).join('')}
+        </div>
+        <p id="demoHelp">${T('demoHint')}</p>
+      </section>
     </div>
-    <button class="lp-btn-primary" id="lpHeroCta">${T('heroCta')}</button>
-    <p class="lp-hero-note">${T('heroNote')}</p>
   </section>
-
-  <!-- STRIP -->
-  <div class="lp-strip">
-    <div class="lp-strip-item"><span>⚡</span><span>${T('strip1')}</span></div>
-    <div class="lp-strip-item"><span>📱</span><span>${T('strip2')}</span></div>
-    <div class="lp-strip-item"><span>📧</span><span>${T('strip3')}</span></div>
-    <div class="lp-strip-item"><span>🔒</span><span>${T('strip4')}</span></div>
-  </div>
-
-  <!-- COMPARISON -->
-  <div style="background:var(--bg)">
-  <div class="lp-section">
-    <span class="lp-section-tag">${T('compareTag')}</span>
-    <h2>${T('compareTitle')}</h2>
-    <p class="lp-sub">${T('compareSub')}</p>
-    <div class="compare-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:760px;margin:0 auto">
-      <div style="background:var(--s1);border:1px solid var(--bd);border-radius:13px;padding:22px 18px;text-align:center">
-        <div style="font-size:11px;letter-spacing:3px;color:var(--m2);text-transform:uppercase;font-weight:600;margin-bottom:10px">bexio</div>
-        <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--tx)">35<span style="font-size:13px;color:var(--m2);font-family:'DM Sans',sans-serif;font-weight:400"> CHF${T('compareMonthly')}</span></div>
-        <div style="font-size:11px;color:var(--m2);margin-top:8px">420 CHF / an</div>
-      </div>
-      <div style="background:var(--s1);border:1px solid var(--bd);border-radius:13px;padding:22px 18px;text-align:center">
-        <div style="font-size:11px;letter-spacing:3px;color:var(--m2);text-transform:uppercase;font-weight:600;margin-bottom:10px">Magic Heidi</div>
-        <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--tx)">25<span style="font-size:13px;color:var(--m2);font-family:'DM Sans',sans-serif;font-weight:400"> CHF${T('compareMonthly')}</span></div>
-        <div style="font-size:11px;color:var(--m2);margin-top:8px">300 CHF / an</div>
-      </div>
-      <div style="background:linear-gradient(135deg,rgba(201,168,76,.14),rgba(201,168,76,.04));border:1.5px solid var(--g);border-radius:13px;padding:22px 18px;text-align:center;position:relative;box-shadow:0 6px 30px rgba(201,168,76,.18)">
-        <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#d4a94e,#9a6e18);color:#0b0b0c;font-size:9px;letter-spacing:2px;font-weight:700;padding:4px 12px;border-radius:20px;white-space:nowrap">FACTURAPRO</div>
-        <div style="font-size:11px;letter-spacing:3px;color:var(--g);text-transform:uppercase;font-weight:600;margin-bottom:10px;margin-top:4px">&nbsp;</div>
-        <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--gl)">9<span style="font-size:13px;color:var(--gl);font-family:'DM Sans',sans-serif;font-weight:400"> CHF${T('compareMonthly')}</span></div>
-        <div style="font-size:11px;color:var(--gl);margin-top:8px;font-weight:600">79 CHF / an · -27%</div>
-      </div>
-    </div>
-    <div style="text-align:center;margin-top:24px">
-      <span style="display:inline-block;background:var(--gd);color:var(--g);border:1px solid rgba(201,168,76,.3);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600">💰 ${T('compareSave')}</span>
-    </div>
-  </div>
-  </div>
-
-  <!-- BEFORE / AFTER VISUEL -->
-  <div style="background:var(--s1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)">
-  <div class="lp-section">
-    <span class="lp-section-tag">${T('beforeTag')}</span>
-    <h2>${T('beforeTitle')}</h2>
-    <p class="lp-sub">${T('beforeSub')}</p>
-    <div class="before-after-grid">
-      <!-- BEFORE: Excel chaos -->
-      <div style="background:#1a1f2e;border:1px solid rgba(255,80,80,.2);border-radius:12px;padding:20px;overflow:hidden">
-        <div style="font-size:10px;letter-spacing:3px;color:#ff6b6b;text-transform:uppercase;font-weight:600;margin-bottom:14px">${T('beforeLabel')}</div>
-        <!-- Fake Excel grid -->
-        <div style="background:#0d1117;border-radius:6px;padding:10px;font-family:monospace;font-size:10px">
-          <div style="display:grid;grid-template-columns:80px repeat(4,1fr);gap:1px;margin-bottom:1px">
-            <div style="background:#161b22;padding:4px 6px;color:#6e7681">A</div>
-            <div style="background:#161b22;padding:4px 6px;color:#6e7681">B</div>
-            <div style="background:#161b22;padding:4px 6px;color:#6e7681">C</div>
-            <div style="background:#161b22;padding:4px 6px;color:#6e7681">D</div>
-            <div style="background:#161b22;padding:4px 6px;color:#6e7681">E</div>
-          </div>
-          ${[['Client','Prestation','Prix','TVA','TOTAL'],['Dupont SA','Dev web','1500','=C2*8.1%','=C2+D2'],['Martin','Conseil','600','#REF!','???'],['','','','=SOMME(E2:E3)','#VALEUR!']].map(row=>`
-          <div style="display:grid;grid-template-columns:80px repeat(4,1fr);gap:1px;margin-bottom:1px">
-            ${row.map((cell,i)=>`<div style="background:${cell.includes('#')||cell==='???'?'rgba(255,80,80,.15)':'#0d1117'};padding:4px 6px;color:${cell.includes('#')||cell==='???'?'#ff6b6b':i===0?'#58a6ff':'#c9d1d9'};border:1px solid #21262d;white-space:nowrap;overflow:hidden">${cell}</div>`).join('')}
-          </div>`).join('')}
-        </div>
-        <div style="margin-top:12px;font-size:11px;color:#ff8080;line-height:1.6">${T('beforeItems').join('<br>')}</div>
-      </div>
-      <!-- ARROW -->
-      <div style="text-align:center;font-size:28px;color:var(--g)">→</div>
-      <!-- AFTER: FacturaPro -->
-      <div style="background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.02));border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:20px">
-        <div style="font-size:10px;letter-spacing:3px;color:var(--g);text-transform:uppercase;font-weight:600;margin-bottom:14px">${T('afterLabel')}</div>
-        <!-- Fake clean UI -->
-        <div style="background:var(--s2);border-radius:8px;padding:12px;margin-bottom:8px">
-          <div style="font-size:9px;letter-spacing:2px;color:var(--m1);text-transform:uppercase;margin-bottom:6px">Client</div>
-          <div style="background:var(--bg);border:1px solid var(--bdg);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--tx)">Dupont SA</div>
-        </div>
-        <div style="background:var(--s2);border-radius:8px;padding:12px;margin-bottom:8px">
-          <div style="font-size:9px;letter-spacing:2px;color:var(--m1);text-transform:uppercase;margin-bottom:6px">Montant TTC</div>
-          <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--g);font-weight:700">2 270.10 CHF</div>
-        </div>
-        <div style="background:linear-gradient(135deg,#d4a94e,#9a6e18);border-radius:8px;padding:10px;text-align:center;font-weight:700;color:#0b0b0c;font-size:13px">${T('sendInvoice')}</div>
-        <div style="margin-top:12px;font-size:11px;color:var(--gl);line-height:1.6">${T('afterItems').join('<br>')}</div>
-      </div>
-    </div>
-  </div>
-  </div>
-
-  <!-- COMMENT CA MARCHE -->
-  <div style="background:var(--bg)">
-  <div class="lp-section">
-    <span class="lp-section-tag">${T('stepsTag')}</span>
-    <h2>${T('stepsTitle')}</h2>
-    <p class="lp-sub">${T('stepsSub')}</p>
-    <div class="steps-grid">
-      <div class="step-card">
-        <div style="font-size:40px;margin-bottom:12px">👤</div>
-        <div class="step-num">1</div>
-        <h3>${T('step1Title')}</h3>
-        <p>${T('step1Desc')}</p>
-      </div>
-      <div class="step-card">
-        <div style="font-size:40px;margin-bottom:12px">📝</div>
-        <div class="step-num">2</div>
-        <h3>${T('step2Title')}</h3>
-        <p>${T('step2Desc')}</p>
-      </div>
-      <div class="step-card">
-        <div style="font-size:40px;margin-bottom:12px">📨</div>
-        <div class="step-num">3</div>
-        <h3>${T('step3Title')}</h3>
-        <p>${T('step3Desc')}</p>
-      </div>
-    </div>
-  </div>
-  </div>
-
-  <!-- BENEFITS -->
-  <div style="background:var(--s1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)">
-  <div class="lp-section">
-    <span class="lp-section-tag">${T('benefitsTag')}</span>
-    <h2>${T('benefitsTitle').replace('\n','<br>')}</h2>
-    <p class="lp-sub">${T('benefitsSub')}</p>
-    <div class="benefits-grid">
-      <div class="benefit-card"><span class="benefit-icon">💥</span><div><h3>${T('b1Title')}</h3><p>${T('b1Desc')}</p></div></div>
-      <div class="benefit-card"><span class="benefit-icon">🏦</span><div><h3>${T('b2Title')}</h3><p>${T('b2Desc')}</p></div></div>
-      <div class="benefit-card"><span class="benefit-icon">📨</span><div><h3>${T('b3Title')}</h3><p>${T('b3Desc')}</p></div></div>
-      <div class="benefit-card"><span class="benefit-icon">🧮</span><div><h3>${T('b4Title')}</h3><p>${T('b4Desc')}</p></div></div>
-    </div>
-  </div>
-  </div>
-
-  <!-- TESTIMONIALS -->
-  <div style="background:var(--bg)">
-  <div class="lp-section">
-    <span class="lp-section-tag">${T('testiTag')}</span>
-    <h2>${T('testiTitle')}</h2>
-    <p class="lp-sub" style="margin-bottom:36px">${T('testiSub')}</p>
-    <div class="testimonials-grid">
-      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">${T('t1')}</p><div class="testi-author"><strong>${T('t1a')}</strong>${T('t1b')}</div></div>
-      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">${T('t2')}</p><div class="testi-author"><strong>${T('t2a')}</strong>${T('t2b')}</div></div>
-      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">${T('t3')}</p><div class="testi-author"><strong>${T('t3a')}</strong>${T('t3b')}</div></div>
-    </div>
-  </div>
-  </div>
-
-  <!-- PRICING -->
-  <div style="background:var(--s1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)">
+  <section id="tarifs" class="fp-pricing">
   <div class="lp-section">
     <span class="lp-section-tag">${T('pricTag')}</span>
     <h2>${T('pricTitle')}</h2>
     <p class="lp-sub">${T('pricSub')}</p>
-    <div class="pricing-grid" style="max-width:620px;margin:0 auto">
+    <div class="pricing-grid" style="max-width:760px;margin:0 auto">
       <div class="plan-card plan-free">
         <div class="plan-name">${T('free')}</div>
         <div><span class="plan-price">0</span><span class="plan-period">${T('perMonth')}</span></div>
-        <ul class="plan-features">
-          ${T('planFeatFree').map(f=>`<li>${f}</li>`).join('')}
-        </ul>
-        <button class="btn-gold" id="lpFreeStart" style="margin-bottom:0">${T('heroCta')}</button>
+        <ul class="plan-features">${T('planFeatFree').map(f=>`<li>${f}</li>`).join('')}</ul>
+        <button class="btn-sm btn-outline fp-wide" id="lpFreeStart">${T('heroCta')}</button>
       </div>
       <div class="plan-card plan-solo">
-        <div class="plan-name">Solo ✨</div>
+        <div class="plan-name">Solo</div>
         <div><span class="plan-price">9</span><span class="plan-period">${T('perMonth')}</span></div>
-        <div style="margin-top:8px;padding:10px 12px;background:var(--gd);border:1px solid rgba(201,168,76,.3);border-radius:8px;font-size:12px;color:var(--gl);line-height:1.5">
-          💰 <strong>${T('annualLabel')} :</strong> ${T('annualPrice')} ${T('annualPerYear')} — ${T('annualEquiv')} (${T('annualSave')})
-        </div>
-        <ul class="plan-features">
-          ${T('planFeatSolo').map(f=>`<li>${f}</li>`).join('')}
-        </ul>
-        <button class="btn-gold" id="lpSoloStart" style="margin-bottom:8px">${T('payMonthly')}</button>
-        <button class="btn-sm btn-outline" id="lpSoloAnnual" style="width:100%;padding:10px 0">${T('payAnnual')} · ${T('annualPrice')} ${T('annualPerYear')}</button>
+        <ul class="plan-features">${T('planFeatSolo').map(f=>`<li>${f}</li>`).join('')}</ul>
+        <button class="btn-gold" id="lpSoloStart">${T('payMonthly')}</button>
+        <button class="btn-sm btn-outline fp-wide" id="lpSoloAnnual">${annualText()}</button>
+        <p class="fp-save">${T('annualSave')} · ${T('annualEquiv')}</p>
       </div>
     </div>
+    <p class="fp-billing">${T('billingNote')}</p>
   </div>
-  </div>
-
-  <!-- FAQ -->
-  <div style="background:var(--bg)">
-  <div class="lp-section">
-    <span class="lp-section-tag">${T('faqTag')}</span>
-    <h2>${T('faqTitle')}</h2>
-    <p class="lp-sub" style="margin-bottom:36px"></p>
+  </section>
+  <section class="lp-section">
+    <h2>${T('faqTag')}</h2>
     <div class="faq-list">
-      <div class="faq-item"><div class="faq-q">${T('faq1q')}</div><div class="faq-a">${T('faq1a')}</div></div>
-      <div class="faq-item"><div class="faq-q">${T('faq2q')}</div><div class="faq-a">${T('faq2a')}</div></div>
-      <div class="faq-item"><div class="faq-q">${T('faq3q')}</div><div class="faq-a">${T('faq3a')}</div></div>
-      <div class="faq-item"><div class="faq-q">${T('faq4q')}</div><div class="faq-a">${T('faq4a')}</div></div>
-      <div class="faq-item"><div class="faq-q">${T('faq5q')}</div><div class="faq-a">${T('faq5a')}</div></div>
+      ${[1,2,3,4,5].map(i=>`<details class="fp-faq"><summary>${T('faq'+i+'q')}</summary><p>${T('faq'+i+'a')}</p></details>`).join('')}
     </div>
-  </div>
-  </div>
-
-  <!-- CTA BANNER + FOOTER (wrapped in explicit dark bg) -->
-  <div style="background:var(--bg)">
+  </section>
   <div class="lp-cta-banner">
     <h2>${T('ctaTitle')}</h2>
-    <p>${T('ctaDesc')}</p>
+    <p>${T('heroNote')}</p>
     <button class="lp-btn-primary" id="lpBottomCta">${T('ctaBtn')}</button>
-    <p style="font-size:12px;color:var(--m1);margin-top:14px">${T('ctaSub')}</p>
   </div>
-
-  <!-- FOOTER -->
+  </main>
   <footer class="lp-footer">
-    FacturaPro © 2026 &nbsp;·&nbsp; Facturation Suisse &nbsp;·&nbsp; contact@facturapro.ch
+    FacturaPro © 2026 &nbsp;·&nbsp; <a href="mailto:contact@facturapro.ch">contact@facturapro.ch</a>
     <div class="lp-footer-links">
       <button class="lp-footer-link" id="openCgu">${T('cguLink')}</button>
       <button class="lp-footer-link" id="openMentions">${T('mentionsLink')}</button>
     </div>
-    <div style="margin-top:10px;font-size:10px;color:var(--m1);letter-spacing:1px">
-      ${T('footerBy')} <span style="color:var(--g);font-weight:600">${T('footerAgency')}</span> — ${T('footerAgencyDesc')}
-    </div>
+    <div style="margin-top:16px;font-size:11px">${T('footerBy')} <span style="color:var(--g)">${T('footerAgency')}</span> — ${T('footerAgencyDesc')}</div>
   </footer>
-  </div>
   ${renderLegal()}`;
+}
+function annualText(){return T('annualLabel')+' · '+T('annualPrice')+' '+T('annualPerYear');}
+function bindExample(){
+  const el=id=>document.getElementById(id);
+  const amount=el('demoAmount'),rate=el('demoRate');
+  if(!amount)return;
+  const update=()=>{
+    const raw=amount.value.trim().replace(',','.');
+    const ok=/^\d{1,7}(?:\.\d{0,2})?$/.test(raw)&&Number(raw)>0;
+    amount.setAttribute('aria-invalid',String(!ok));
+    el('demoHelp').textContent=T(ok?'demoHint':'demoError');
+    const totals=calcTotals({items:[{qty:1,price:Number(raw)}],vat_rate:rate.value});
+    el('demoTax').textContent=ok?fmtCHF(totals.vt)+' CHF':'—';
+    el('demoTotal').textContent=ok?fmtCHF(totals.tot)+' CHF':'—';
+  };
+  const jobs=document.querySelectorAll('[data-job]');
+  function selectJob(i){
+    jobs.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(i===k)));
+    el('demoService').textContent=T('servicesDemo')[i];
+    amount.value=[500,240,1200][i];update();
+  }
+  jobs.forEach((btn,i)=>btn.onclick=()=>selectJob(i));
+  amount.oninput=rate.onchange=update;
+  selectJob(0);
+  if(['#demo','#tarifs'].includes(location.hash)){
+    const target=el(location.hash.slice(1));
+    requestAnimationFrame(()=>{if(target.isConnected)target.scrollIntoView();});
+  }
+}
+function renderPlanSummary(){
+  if(!state.upgradeIntent)return state.authMode==='signup'?`<p class="fp-choice">${T('heroNote')}</p>`:'';
+  return `<div class="fp-choice"><strong>Solo · ${state.upgradeIntent==='annual'?annualText():T('payMonthly')}</strong>
+  <div>${T('afterAuth')}</div>
+  <button type="button" class="fp-link" id="stayFree">${T('stayFree')}</button></div>`;
 }
 
 /* ---------- AUTH PAGE ---------- */
@@ -1462,7 +1439,8 @@ function renderAuth(){
     <h1>FacturaPro</h1>
     <p class="sub">${state.authMode==='login'?T('login'):T('signup')}</p>
     <div style="display:flex;justify-content:center;margin-bottom:20px">${renderLangSwitcher()}</div>
-    ${state.msg?`<div class="msg">${esc(state.msg)}</div>`:''}
+    ${renderPlanSummary()}
+    <div id="authStatus" class="msg" role="status">${esc(sb?state.msg:T('serviceError'))}</div>
 
     <button id="googleSignIn" style="width:100%;padding:13px;background:#fff;color:#1f1f1f;border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s">
       <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09 0-.73.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
@@ -1471,13 +1449,17 @@ function renderAuth(){
 
     <div style="display:flex;align-items:center;gap:12px;margin:8px 0 16px">
       <div style="flex:1;height:1px;background:var(--bd)"></div>
-      <span style="font-size:11px;color:var(--m1);letter-spacing:2px">OU</span>
+      <span style="font-size:11px;color:var(--m1);letter-spacing:2px">${T('or')}</span>
       <div style="flex:1;height:1px;background:var(--bd)"></div>
     </div>
 
-    <input class="inp" id="email" type="email" placeholder="${T('email')}" autocomplete="email"/>
-    <input class="inp" id="password" type="password" placeholder="${T('password')}" autocomplete="${state.authMode==='login'?'current-password':'new-password'}"/>
-    <button class="btn-gold" id="authBtn">${state.authMode==='login'?T('login'):T('signup')}</button>
+    <form id="authForm" novalidate>
+    <label class="fp-label" for="email">${T('email')}</label>
+    <input class="inp" name="email" required id="email" type="email" placeholder="${T('email')}" autocomplete="email"/>
+    <label class="fp-label" for="password">${T('password')}</label>
+    <input class="inp" name="password" required id="password" type="password" placeholder="${T('password')}" autocomplete="${state.authMode==='login'?'current-password':'new-password'}"/>
+    <button type="submit" class="btn-gold" id="authBtn">${state.authMode==='login'?T('login'):T('signup')}</button>
+    </form>
     ${state.authMode==='login'?`<button class="btn-ghost" id="gotoForgot" style="margin-bottom:8px">${T('forgotPw')}</button>`:''}
     <button class="btn-ghost" id="toggleAuth">${state.authMode==='login'?T('noAccount'):T('hasAccount')}</button>
     <button class="btn-ghost" id="backToLanding" style="color:var(--m1);font-size:12px;margin-top:4px">${T('backHome')}</button>
@@ -1556,7 +1538,7 @@ function renderDashboard(){
     : nearLimit
       ? ` · <span style="color:var(--g);font-weight:600">⚠️ Plus qu'1 facture gratuite</span>`
       : '';
-  const intentBanner=(!isFree||!state.upgradeIntent)?'':`
+  const intentBanner=(!state.planChecked||!isFree||!state.upgradeIntent)?'':`
     <div style="background:linear-gradient(135deg,rgba(201,168,76,.14),rgba(201,168,76,.04));border:1px solid rgba(201,168,76,.45);border-radius:11px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
       <div>
         <div style="font-size:14px;font-weight:600;color:var(--tx);margin-bottom:2px">${T('intentSoloTitle')}</div>
@@ -1570,7 +1552,7 @@ function renderDashboard(){
   const quotaBanner=isFree?`
     <div style="background:var(--s1);border:1px solid ${bannerBorder};border-radius:11px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
       <div>
-        <div style="font-size:11px;letter-spacing:2px;color:${bannerAccent};text-transform:uppercase;font-weight:600;margin-bottom:4px">Plan gratuit</div>
+        <div style="font-size:11px;letter-spacing:2px;color:${bannerAccent};text-transform:uppercase;font-weight:600;margin-bottom:4px">${T('freePlan')}</div>
         <div style="font-size:14px;color:var(--tx)">${monthCount} / ${FREE_MONTHLY_LIMIT} ${T('invoicesMonth')}${bannerExtra}</div>
       </div>
       <button class="btn-gold-sm" id="upgradeFromDash">${T('upgrade')}</button>
@@ -1618,9 +1600,9 @@ function renderDashboard(){
       <div class="eyebrow">Tableau de bord</div>
       <h1>Mes factures</h1>
     </div>
-    ${settingsWarn}
     ${intentBanner}
-    ${quotaBanner}
+    ${!state.planChecked?`<p class="fp-choice">${T('retryPlan')}</p>`:intentBanner?'':quotaBanner}
+    ${settingsWarn}
     ${stats}
     ${state.invoices.length===0
       ? `<div class="empty">
@@ -1674,13 +1656,16 @@ function renderSettings(){
 
 /* ---------- LIMIT MODAL ---------- */
 function renderLimitModal(){
-  return `<div id="limitModalBg" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px">
-    <div style="background:var(--s1);border:1px solid rgba(201,168,76,.3);border-radius:16px;padding:36px 32px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 80px rgba(0,0,0,.5)">
+  const atLimit=countInvoicesThisMonth()>=FREE_MONTHLY_LIMIT;
+  return `<div id="limitModalBg" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px">
+    <div style="background:var(--s1);border:1px solid rgba(201,168,76,.3);border-radius:16px;padding:36px 32px;max-height:92vh;overflow:auto;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 80px rgba(0,0,0,.5)">
       <div style="font-family:'Playfair Display',serif;font-size:42px;color:var(--g);margin-bottom:12px">—</div>
-      <div style="font-size:9px;letter-spacing:4px;color:var(--g);text-transform:uppercase;margin-bottom:10px">${T('limitTitle')}</div>
-      <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:var(--tx);margin-bottom:12px">${T('limit3')}</h2>
+      <div style="font-size:9px;letter-spacing:4px;color:var(--g);text-transform:uppercase;margin-bottom:10px">${T(atLimit?'limitTitle':'editTitle')}</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:var(--tx);margin-bottom:12px">${T(atLimit?'limit3':'editSolo')}</h2>
       <p style="font-size:14px;color:var(--m2);line-height:1.6;margin-bottom:24px">${T('limitDesc')}</p>
-      <button class="btn-gold" id="upgradeFromModal" style="margin-bottom:8px">${T('goSolo')}</button>
+      <button class="btn-gold" id="upgradeFromModal" style="margin-bottom:8px">${T('payMonthly')}</button>
+      <button class="btn-sm btn-outline fp-wide" id="upgradeFromModalAnnual">${annualText()}</button>
+      <p class="fp-billing">${T('billingNote')}</p>
       <button class="btn-ghost" id="closeLimitModal">${T('later')}</button>
     </div>
   </div>`;
@@ -1854,6 +1839,7 @@ function renderPricing(){
       <span class="label-tag">${T('pricTag')}</span>
       <h1 style="font-family:'Playfair Display',serif;font-size:36px;color:var(--tx);margin-top:8px">${T('pricingTitle')}</h1>
       <p style="color:var(--m2);margin-top:12px">${T('pricingDesc')}</p>
+      <p class="fp-billing">${T('billingNote')}</p>
 
       <div class="pricing-grid">
         <div class="plan-card plan-free">
@@ -1878,7 +1864,7 @@ function renderPricing(){
           <div style="text-align:center;padding:12px;border:1px solid rgba(201,168,76,.45);border-radius:8px;background:var(--gd);color:var(--gl);font-weight:600;margin-bottom:8px">${T('soloActive')}</div>
           <button class="btn-sm btn-outline" data-manage-sub style="width:100%;padding:10px 0">${T('manageSub')}</button>`:`
           <button class="btn-gold" id="upgradeStripe" style="margin-bottom:8px">${T('payMonthly')}</button>
-          <button class="btn-sm btn-outline" id="upgradeStripeAnnual" style="width:100%;padding:10px 0">${T('payAnnual')} · ${T('annualPrice')} ${T('annualPerYear')}</button>`}
+          <button class="btn-sm btn-outline" id="upgradeStripeAnnual" style="width:100%;padding:10px 0">${annualText()}</button>`}
         </div>
       </div>
     </div>
@@ -1940,37 +1926,21 @@ function bindEvents(){
   });
 
   // ---- LANDING PAGE ----
+  bindExample();
   const lpLogo=document.getElementById('lpLogo');
-  if(lpLogo) lpLogo.onclick=()=>{state.page='landing';render();};
-  const lpLogin=document.getElementById('lpLogin');
-  if(lpLogin) lpLogin.onclick=()=>{state.authMode='login';state.msg='';state.showLegal=null;state.page='auth';render();};
-  const lpSignupBtn=document.getElementById('lpSignup');
-  if(lpSignupBtn) lpSignupBtn.onclick=()=>{state.authMode='signup';state.msg='';state.showLegal=null;state.page='auth';render();};
-  const lpHeroCta=document.getElementById('lpHeroCta');
-  if(lpHeroCta) lpHeroCta.onclick=()=>{state.authMode='signup';state.msg='';state.showLegal=null;state.page='auth';render();};
-  const lpFreeStart=document.getElementById('lpFreeStart');
-  if(lpFreeStart) lpFreeStart.onclick=()=>{clearUpgradeIntent();state.authMode='signup';state.msg='';state.page='auth';render();};
-  const lpSoloStart=document.getElementById('lpSoloStart');
-  if(lpSoloStart) lpSoloStart.onclick=()=>{
-    if(state.session){state.page='pricing';render();return;}
-    setUpgradeIntent('monthly');
-    state.authMode='signup';state.msg='';state.page='auth';render();
-  };
-  // ✅ PATCH STRIPE : le bouton annuel de la landing redirige vers la création de compte
-  // (avant : ouvrait Stripe sans compte → paiement orphelin impossible à attribuer)
-  const lpSoloAnnual=document.getElementById('lpSoloAnnual');
-  if(lpSoloAnnual) lpSoloAnnual.onclick=()=>{
-    if(state.session){state.page='pricing';render();return;}
-    setUpgradeIntent('annual');
-    state.authMode='signup';state.msg='';state.page='auth';render();
-  };
-  const lpBottomCta=document.getElementById('lpBottomCta');
-  if(lpBottomCta) lpBottomCta.onclick=()=>{state.authMode='signup';state.msg='';state.page='auth';render();};
-  // FAQ accordion
-  document.querySelectorAll('.faq-item').forEach(item=>{
-    const q=item.querySelector('.faq-q');
-    if(q) q.onclick=()=>{item.classList.toggle('open');};
-  });
+  if(lpLogo)lpLogo.onclick=()=>window.scrollTo(0,0);
+  function entry(id,mode,plan){
+    const btn=document.getElementById(id);
+    if(!btn)return;
+    btn.onclick=()=>{
+      if(plan)setUpgradeIntent(plan);else clearUpgradeIntent();
+      state.authMode=mode;state.msg='';state.showLegal=null;state.page='auth';render();
+    };
+  }
+  entry('lpLogin','login');
+  for(const id of ['lpSignup','lpHeroCta','lpFreeStart','lpBottomCta'])entry(id,'signup');
+  entry('lpSoloStart','signup','monthly');
+  entry('lpSoloAnnual','signup','annual');
   // CGU / Mentions légales
   const openCgu=document.getElementById('openCgu');
   if(openCgu) openCgu.onclick=()=>{state.showLegal='cgu';render();};
@@ -1983,49 +1953,49 @@ function bindEvents(){
 
   // Back to landing from auth
   const backToLanding=document.getElementById('backToLanding');
-  if(backToLanding) backToLanding.onclick=()=>{state.page='landing';render();};
+  if(backToLanding) backToLanding.onclick=()=>{clearUpgradeIntent();state.page='landing';render();};
 
   // Logo -> dashboard
   const logo=document.getElementById('goHome');
   if(logo) logo.onclick=()=>{state.page='dashboard';render();};
 
   // ---- AUTH ----
+  // Keep the form mounted while waiting so mistakes don't erase the email.
   const authBtn=document.getElementById('authBtn');
-  if(authBtn){
-    authBtn.onclick=async()=>{
-      const email=document.getElementById('email').value.trim();
-      const password=document.getElementById('password').value;
-      if(!email||!password){state.msg='Email et mot de passe requis';render();return;}
-      state.msg='Chargement...';render();
-      try{
-        if(state.authMode==='login'){
-          const{data,error}=await sb.auth.signInWithPassword({email,password});
-          if(error)throw error;
-          state.session=data.session;state.msg='';
-          await Promise.all([loadInvoices(),loadPlan()]);
-          state.page='dashboard';render();
-        }else{
-          const{data,error}=await sb.auth.signUp({email,password});
-          if(error)throw error;
-          if(data.session){
-            state.session=data.session;state.msg='';
-            await Promise.all([loadInvoices(),loadPlan()]);
-            state.page='dashboard';render();
-          }else{
-            state.msg='Compte créé ! Vérifie ton email pour confirmer.';
-            state.authMode='login';render();
-          }
-        }
-      }catch(e){
-        state.msg=e.message||'Erreur';render();
+  const authForm=document.getElementById('authForm');
+  const notice=document.getElementById('authStatus');
+  if(authForm)authForm.onsubmit=async event=>{
+    event.preventDefault();
+    if(authBtn.disabled)return;
+    const email=document.getElementById('email').value.trim();
+    const password=document.getElementById('password').value;
+    if(!sb){notice.textContent=T('serviceError');return;}
+    if(!email||!password){notice.textContent=T('fieldsRequired');return;}
+    if(!document.getElementById('email').validity.valid){notice.textContent=T('invalidEmail');return;}
+    const signup=state.authMode==='signup';
+    if(signup&&password.length<6){notice.textContent=T('pwMin');return;}
+    authBtn.disabled=true;
+    notice.textContent=T('loading');
+    try{
+      const {data,error}=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      if(data.session){
+        await enterAccount(data.session);
+      }else if(signup){
+        state.msg=T('accountCreated');
+        state.authMode='login';render();
+        document.getElementById('email').value=email;
+      }else{
+        notice.textContent=T('serviceError');
       }
-    };
-  }
+    }catch(e){
+      const known={invalid_credentials:'invalidLogin',email_not_confirmed:'emailPending',email_address_invalid:'invalidEmail'};
+      notice.textContent=known[e.code]?T(known[e.code]):e.message||T('serviceError');
+    }finally{authBtn.disabled=false;}
+  };
+  const stayFree=document.getElementById('stayFree');
+  if(stayFree)stayFree.onclick=()=>{clearUpgradeIntent();stayFree.closest('.fp-choice').remove();};
 
-  ['email','password'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=document.getElementById('authBtn');if(b)b.click();}});
-  });
   const toggleAuth=document.getElementById('toggleAuth');
   if(toggleAuth) toggleAuth.onclick=()=>{state.authMode=state.authMode==='login'?'signup':'login';state.msg='';render();};
 
@@ -2033,7 +2003,8 @@ function bindEvents(){
   const googleSignIn=document.getElementById('googleSignIn');
   if(googleSignIn){
     googleSignIn.onclick=async()=>{
-      state.msg='Redirection vers Google...';render();
+      if(!sb){notice.textContent=T('serviceError');return;}
+      googleSignIn.disabled=true;notice.textContent=T('loading');
       try{
         const{error}=await sb.auth.signInWithOAuth({
           provider:'google',
@@ -2043,7 +2014,7 @@ function bindEvents(){
         });
         if(error)throw error;
       }catch(e){
-        state.msg=e.message||'Erreur Google';render();
+        notice.textContent=e.message||T('serviceError');googleSignIn.disabled=false;
       }
     };
   }
@@ -2086,7 +2057,7 @@ function bindEvents(){
         const{error}=await sb.auth.updateUser({password:p1});
         if(error)throw error;
         state.msg='✓ Mot de passe mis à jour !';
-        await loadInvoices();
+        await Promise.all([loadInvoices(),loadPlan()]);
         setTimeout(()=>{state.page='dashboard';state.msg='';render();},1200);
         render();
       }catch(e){
@@ -2097,7 +2068,11 @@ function bindEvents(){
 
   // ---- DASHBOARD ----
   const logout=document.getElementById('logout');
-  if(logout) logout.onclick=async()=>{stopPlanPolling();await sb.auth.signOut();state.session=null;state.invoices=[];state.plan='free';state.page='auth';render();};
+  if(logout)logout.onclick=async()=>{
+    const {error}=await sb.auth.signOut();
+    if(error){toast(error.message);return;}
+    if(state.session)leaveAccount();
+  };
 
   const newInv=document.getElementById('newInv');
   if(newInv) newInv.onclick=()=>{
@@ -2242,16 +2217,12 @@ function bindEvents(){
 
   // ✅ PATCH STRIPE : tous les boutons upgrade passent par openStripe()
   // → email pré-rempli + client_reference_id pour attribution du paiement
-  const upgradeFromModal=document.getElementById('upgradeFromModal');
-  if(upgradeFromModal) upgradeFromModal.onclick=()=>{
-    openStripe(STRIPE_LINK);
-    state.showLimitModal=false;render();
-  };
-
+  for(const [id,url] of [['upgradeFromModal',STRIPE_LINK],['upgradeFromModalAnnual',STRIPE_LINK_ANNUAL]]){
+    const button=document.getElementById(id);
+    if(button)button.onclick=()=>{openStripe(url);state.showLimitModal=false;render();};
+  }
   const upgradeFromDash=document.getElementById('upgradeFromDash');
-  if(upgradeFromDash) upgradeFromDash.onclick=()=>{
-    openStripe(STRIPE_LINK);
-  };
+  if(upgradeFromDash)upgradeFromDash.onclick=()=>{state.page='pricing';render();};
 
   // ---- GESTION / ANNULATION D'ABONNEMENT ----
   document.querySelectorAll('[data-manage-sub]').forEach(btn=>{
@@ -2261,7 +2232,7 @@ function bindEvents(){
   // ---- BANNIÈRE INTENTION SOLO (après inscription depuis la landing) ----
   const intentUpgrade=document.getElementById('intentUpgrade');
   if(intentUpgrade) intentUpgrade.onclick=()=>{
-    openStripe(state.upgradeIntent==='annual'?(STRIPE_LINK_ANNUAL||STRIPE_LINK):STRIPE_LINK);
+    openStripe(state.upgradeIntent==='annual'?(STRIPE_LINK_ANNUAL):STRIPE_LINK);
   };
   const intentDismiss=document.getElementById('intentDismiss');
   if(intentDismiss) intentDismiss.onclick=()=>{clearUpgradeIntent();render();};
@@ -2440,7 +2411,7 @@ function bindEditorEvents(){
   };
   const upgradeStripeAnnual=document.getElementById('upgradeStripeAnnual');
   if(upgradeStripeAnnual) upgradeStripeAnnual.onclick=()=>{
-    const url=STRIPE_LINK_ANNUAL||STRIPE_LINK;
+    const url=STRIPE_LINK_ANNUAL;
     openStripe(url);
   };
 }
@@ -2470,7 +2441,9 @@ function syncFormFromDOM(){
 /* ---------- DATA: LOAD / SAVE ---------- */
 async function loadInvoices(){
   if(!state.session)return;
-  const{data,error}=await sb.from('invoices').select('*').eq('user_id',state.session.user.id).order('created_at',{ascending:false});
+  const userId=state.session.user.id;
+  const{data,error}=await sb.from('invoices').select('*').eq('user_id',userId).order('created_at',{ascending:false});
+  if(state.session?.user.id!==userId)return;
   if(error){console.error(error);toast('❌ Impossible de charger les factures');return;}
   state.invoices=data||[];
 }
@@ -2491,10 +2464,13 @@ async function ensureProfile(){
 // FIX: lit depuis 'profiles' (colonne 'id') au lieu de 'user_plans' (colonne 'user_id')
 async function loadPlan(){
   if(!state.session){state.plan='free';return;}
-  const{data,error}=await sb.from('profiles').select('plan').eq('id',state.session.user.id).maybeSingle();
+  const userId=state.session.user.id;
+  const{data,error}=await sb.from('profiles').select('plan').eq('id',userId).maybeSingle();
+  if(state.session?.user.id!==userId)return;
   // En cas d'erreur réseau, garder le plan connu plutôt que rétrograder à tort.
   if(error){console.error('loadPlan error',error);return;}
-  state.plan=(data&&data.plan)||'free';
+  if(!data?.plan)return;
+  state.planChecked=true;state.plan=data.plan;
   if(state.plan==='solo')clearUpgradeIntent();
 }
 
@@ -2700,46 +2676,77 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('focus',()=>{refreshPlan();});
 
 /* ---------- INIT ---------- */
+// Database operations run outside the Supabase auth callback.
+// A form response and SIGNED_IN may describe the same login.
+let accountLoad=null;
+async function enterAccount(session){
+  const id=session.user.id;
+  if(accountLoad&&accountLoad.id===id)return accountLoad.promise;
+  if(state.session?.user.id===id&&state.page==='dashboard')return;
+  stopPlanPolling();
+  state.session=session;
+  state.plan='free';state.planChecked=false;state.invoices=[];
+  state.msg='';state.form=null;state.currentInvoice=null;state.showLimitModal=false;state.search='';
+  const job={id};
+  accountLoad=job;
+  job.promise=(async()=>{
+    try{
+      await ensureProfile();
+      if(accountLoad!==job||state.session?.user.id!==id)return;
+      await Promise.all([loadInvoices(),loadPlan()]);
+    }catch(e){console.warn('Account loading failed');}
+    finally{
+      if(accountLoad===job){
+        accountLoad=null;
+        if(state.session?.user.id===id&&state.page!=='reset'){
+          state.page='dashboard';render();
+        }
+      }
+    }
+  })();
+  return job.promise;
+}
+function leaveAccount(){
+  accountLoad=null;stopPlanPolling();clearUpgradeIntent();
+  state.session=null;state.planChecked=false;state.plan='free';state.page='landing';
+  state.invoices=[];state.currentInvoice=null;state.form=null;state.showLimitModal=false;
+  state.search='';state.msg='';render();
+}
 (async function init(){
   render();
+  if(!sb){state.page='landing';render();return;}
   try{
-    const hash=window.location.hash||'';
-    const isRecovery=hash.includes('type=recovery');
-
-    const{data}=await sb.auth.getSession();
+    const isRecovery=(location.hash||'').includes('type=recovery');
+    const {data}=await sb.auth.getSession();
     if(isRecovery){
-      state.session=data&&data.session?data.session:null;
-      state.page='reset';
-    }else if(data&&data.session){
-      state.session=data.session;
-      await ensureProfile();
-      await Promise.all([loadInvoices(),loadPlan()]);
-      state.page='dashboard';
+      state.session=data?.session||null;
+      state.page='reset';render();
+    }else if(data?.session){
+      await enterAccount(data.session);
     }else{
-      state.page='landing';
+      state.page='landing';render();
     }
   }catch(e){
-    state.page='landing';
+    state.page='landing';render();
   }
-  render();
-
-  sb.auth.onAuthStateChange(async(event,session)=>{
-    if(event!=='SIGNED_IN')state.session=session;
+  sb.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'){leaveAccount();return;}
     if(event==='PASSWORD_RECOVERY'){
-      state.page='reset';render();return;
+      accountLoad=null;state.session=session;state.page='reset';render();return;
     }
-    if(event==='SIGNED_IN'&&session){
-      const wasLoggedOut=!state.session;
+    if(!session)return;
+    if(event==='SIGNED_IN'){
+      const known=state.session?.user.id===session.user.id;
       state.session=session;
-      if(!wasLoggedOut&&(state.page==='editor'||state.page==='dashboard'||state.page==='settings'))return;
-      await ensureProfile();
-      await Promise.all([loadInvoices(),loadPlan()]);
-      if(state.page==='auth'||state.page==='loading'||state.page==='forgot'||state.page==='landing'){
-        state.page='dashboard';state.msg='';
-      }
-      render();return;
+      if(state.page==='reset'||(known&&!['auth','loading','forgot','landing'].includes(state.page)))return;
+      setTimeout(()=>{
+        if(state.session?.user.id===session.user.id&&['auth','loading','forgot','landing'].includes(state.page)){
+          enterAccount(state.session);
+        }
+      },0);
+    }else if(state.session?.user.id===session.user.id){
+      state.session=session;
     }
-    if(!session){stopPlanPolling();state.page='landing';state.invoices=[];state.plan='free';render();}
   });
 })();
 </script>
