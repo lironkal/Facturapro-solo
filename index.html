@@ -14,9 +14,8 @@
 <meta property="og:url" content="https://www.facturapro.ch/"/>
 <meta name="description" content="Crée tes QR-factures suisses en PDF avec calcul de TVA. 3 factures gratuites par mois sans carte bancaire. FacturaPro Solo à 9 CHF/mois ou 79 CHF/an."/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swissqrbill@3.2.3/lib/browser/bundle/index.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/swissqrbill@4.4.3/lib/bundle/swissqrbill.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -438,6 +437,47 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   .fp-paper{padding:12px}
 }
 
+.fp-wide:disabled,.fp-link:disabled{opacity:.65;cursor:default}
+.fp-choice[hidden]{display:none}
+.editor,.editor .card,.field,.item-row>.inp,.editor .actions{min-width:0}
+.inv-table td,.inv-table th,.party-info,.inv-num,.party-name{overflow-wrap:anywhere}
+.swiss-qr-svg svg{max-width:100%;aspect-ratio:2/1}
+@media(max-width:700px){
+  .editor .card{max-width:100%}
+  .editor .item-row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 34px;gap:8px}
+  .item-row [data-field="desc"]{grid-column:1/3;grid-row:1}
+  .item-row [data-field="qty"]{grid-column:1;grid-row:2}
+  .item-row [data-field="price"]{grid-column:2/4;grid-row:2}
+  .item-row .item-total{grid-column:1/-1;grid-row:3;overflow-wrap:anywhere}
+  .item-row .btn-remove{grid-column:3;grid-row:1}
+  .items-header{display:flex;justify-content:space-between}
+  .items-header span{letter-spacing:.5px}
+  .items-header span:nth-child(n+4){display:none}
+  .total-row{gap:7px;max-width:100%;flex-wrap:wrap}
+  .total-row span:last-child{min-width:90px}
+  .grand{gap:6px;flex-wrap:wrap}
+  .grand-amount{font-size:21px;overflow-wrap:anywhere}
+  .nav.no-print>div{flex-wrap:wrap;max-width:100%;overflow-wrap:anywhere}
+  .inv-table{table-layout:fixed;width:100%}
+  .inv-table td,.inv-table th{font-size:11px;padding:9px 2px;letter-spacing:0}
+  .inv-table td:first-child,.inv-table th:first-child{width:38%}
+  .inv-table td:nth-child(2),.inv-table th:nth-child(2){width:13%}
+  .inv-body,.inv-hdr{padding:17px}
+  .swiss-qr-section{margin-inline:-17px}
+  .swiss-qr-meta{padding:12px;overflow-wrap:anywhere}
+  .totals-box{max-width:100%;min-width:0}
+  .preview-wrap{padding:0 10px 90px}
+}
+@media print{
+  @page{size:A4;margin:0}
+  .swiss-qr-section{break-before:page;break-inside:avoid;position:relative;border:0;height:296.8mm;width:210mm;margin:0}
+  .swiss-qr-svg{position:absolute;left:0;bottom:0;width:210mm;height:105mm}
+  .inv-footer,.crisp-client{display:none!important}
+  .invoice-doc{overflow:visible}
+  .inv-body,.preview-wrap{max-width:none;margin:0;padding:0;width:100%}
+  .inv-body>div:not(.swiss-qr-section){padding-inline:12mm}
+  .inv-table{margin-inline:12mm;width:calc(100% - 24mm)}
+}
 </style>
 </head>
 <body>
@@ -793,6 +833,7 @@ const LANG={
 };
 const COPY={
   fr:{
+    sampleLabel:'Télécharger cet exemple PDF',resend:'Renvoyer le lien de confirmation',mailHelp:'Cherche le message « Confirm Your Signup » de Supabase Auth et clique sur « Confirm your mail ». Pense aussi aux spams.',resendOk:'Si le compte est en attente, un nouveau lien va arriver. Vérifie tes e-mails.',slowDown:'Attends une minute avant un nouvel envoi.',sendInvoice:'Enregistrer et partager le PDF',
     heroTag:'Indépendants et artisans suisses',
     heroH1:'Ta <span>QR-facture suisse</span> prête à envoyer.',
     heroSub:'Saisis tes prestations et choisis la TVA. Ajoute ton IBAN et tes coordonnées pour inclure le QR de paiement dans le PDF.',
@@ -820,6 +861,7 @@ const COPY={
     annualSave:'29 CHF économisés par an',payAnnual:'Annuel',paymentPending:'Vérifie le montant sur Stripe, puis reviens ici après le paiement.'
   },
   de:{
+    sampleLabel:'Beispiel-PDF herunterladen',resend:'Bestätigungslink erneut senden',mailHelp:'Öffne „Confirm Your Signup“ von Supabase Auth und klicke auf „Confirm your mail“. Prüfe auch den Spamordner.',resendOk:'Falls noch nötig, erhältst du eine neue E-Mail.',slowDown:'Warte eine Minute vor dem nächsten Versand.',sendInvoice:'Speichern und PDF teilen',
     heroTag:'Für Selbstständige in der Schweiz',heroH1:'Deine <span>Schweizer QR-Rechnung</span> ist versandbereit.',
     heroSub:'Leistungen erfassen, Mehrwertsteuersatz auswählen und die Rechnung als PDF exportieren. Mit Adresse und IBAN kannst du den QR-Zahlteil hinzufügen.',
     heroCta:'Kostenloses Konto erstellen',seePlans:'Preise',heroNote:'3 kostenlose Rechnungen pro Monat · Ohne Kreditkarte',
@@ -842,6 +884,7 @@ const COPY={
     annualSave:'29 CHF pro Jahr sparen',payAnnual:'Jährlich',paymentPending:'Prüfe den Betrag auf Stripe und kehre nach der Zahlung hierher zurück.'
   },
   en:{
+    sampleLabel:'Download this sample PDF',resend:'Resend confirmation link',mailHelp:'Look for “Confirm Your Signup” from Supabase Auth and click “Confirm your mail”. Check your spam folder too.',resendOk:'If confirmation is pending, a new link will arrive by email.',slowDown:'Wait one minute before trying again.',sendInvoice:'Save and share PDF',
     heroTag:'For freelancers in Switzerland',heroH1:'Your <span>Swiss QR invoice</span> is ready to send.',
     heroSub:'Add your services, select your VAT rate and export a PDF. Enter your business details and IBAN to add a QR payment section.',
     heroCta:'Create my free account',seePlans:'See pricing',heroNote:'3 free invoices per month · No card required',
@@ -871,11 +914,33 @@ function T(key){return(LANG[state.lang]||LANG.fr)[key]||(LANG.fr)[key]||key;}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 /* ---------- RÉGLAGES ENTREPRISE (stockés sur l'appareil) ---------- */
+function settingsKey(){
+  const id=state.session?.user?.id;
+  return id?'facturapro_settings:'+id:null;
+}
 function loadSettings(){
-  try{return JSON.parse(localStorage.getItem('facturapro_settings')||'{}');}catch(e){return {};}
+  const key=settingsKey();
+  if(!key)return {};
+  try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){return {};}
 }
 function saveSettings(obj){
-  try{localStorage.setItem('facturapro_settings',JSON.stringify(obj));}catch(e){}
+  const key=settingsKey();
+  if(!key)return false;
+  try{localStorage.setItem(key,JSON.stringify(obj));return true;}catch(e){return false;}
+}
+// Old settings were shared by every account in this browser. Never assign them on login.
+function canRestoreSettings(){
+  const key=settingsKey();
+  try{return Boolean(key&&!localStorage.getItem(key)&&localStorage.getItem('facturapro_settings'));}catch{return false;}
+}
+function previousCompany(input){
+  if(!canRestoreSettings())return null;
+  const value=String(input||'').replace(/\s/g,'').toUpperCase();
+  if(!isValidIban(value))return null;
+  try{
+    const old=JSON.parse(localStorage.getItem('facturapro_settings'));
+    return String(old?.iban||'').replace(/\s/g,'').toUpperCase()===value?old:null;
+  }catch{return null;}
 }
 function company(){
   const st=loadSettings();
@@ -901,8 +966,14 @@ function isValidIban(iban){
   return remainder===1;
 }
 function invoiceIban(f){
-  const fromNotes=extractIban(f&&f.notes);
-  if(isValidIban(fromNotes))return fromNotes;
+  const notes=String(f?.notes||'');
+  const fromNotes=extractIban(notes);
+  if(/\bCH\d{2}/i.test(notes)||/\bIBAN\s*[:=]/i.test(notes)){
+    if(!isValidIban(fromNotes)||(notes.match(/\bCH\d{2}/gi)||[]).length!==1){
+      throw new Error('Vérifie les notes de la facture. Indique un seul IBAN suisse valide ou retire la ligne IBAN.');
+    }
+    return fromNotes;
+  }
   const st=company().iban;
   return isValidIban(st)?st:'';
 }
@@ -957,7 +1028,7 @@ function localISODate(d){
   return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 }
 function extractIban(text){
-  const match=String(text||'').match(/CH\d{2}(?:\s?[A-Z0-9]){17}/i);
+  const match=String(text||'').match(/\bCH\d{2}(?:[ \t\u00a0\u202f]*[A-Z0-9]){17}\b/i);
   return match?match[0].replace(/\s/g,'').toUpperCase():'CH0000000000000000000';
 }
 function parseCityZip(value){
@@ -967,113 +1038,76 @@ function parseCityZip(value){
   const inv=raw.match(/^(.+?)\s+(\d{4})$/);
   return inv?{zip:inv[2],city:inv[1]}:{zip:'',city:raw};
 }
-function buildSwissQrBillData(f,tot){
-  const debtorCity=parseCityZip(f.client_city);
-  const cut=(v,n)=>String(v||'').slice(0,n);
-  return{
-    amount:Number(tot.toFixed(2)),
-    currency:'CHF',
-    creditor:{
-      account:invoiceIban(f),
-      name:cut(company().name,70),
-      address:cut(company().address,70),
-      zip:cut(company().zip,16),
-      city:cut(company().city,35),
-      country:COMPANY_COUNTRY
-    },
-    debtor:{
-      name:cut(f.client_name,70),
-      address:cut(f.client_address,70),
-      zip:cut(debtorCity.zip,16),
-      city:cut(debtorCity.city,35),
-      country:'CH'
-    },
-    message:cut(f.number?'Facture '+f.number:'Facture',140)
-  };
+function addressParts(value){
+  const raw=String(value||'').trim().replace(/\s+/g,' ');
+  const n='(\\d+[a-z]?(?:[-/]\\d+[a-z]?)?)';
+  const first=raw.match(new RegExp('^'+n+'[, ]+(.+)$','i'));
+  if(first)return {address:first[2],buildingNumber:first[1]};
+  const last=raw.match(new RegExp('^(.+?)[, ]+'+n+'$','i'));
+  if(last)return {address:last[1],buildingNumber:last[2]};
+  return {address:raw};
 }
-function buildSwissQrPayload(f,tot){
+function qrIban(iban){
+  const id=Number(iban.replace(/\s/g,'').slice(4,9));
+  return id>=30000&&id<=31999;
+}
+function buildSwissQrBillData(f,tot){
+  const st=loadSettings();
+  const account=invoiceIban(f);
+  if(!isValidIban(account))throw new Error('Ajoute un IBAN suisse valide dans les réglages.');
+  if(qrIban(account))throw new Error('Le QR-IBAN exige une référence QR. Utilise un IBAN bancaire standard pour cette facture sans référence.');
+  if(!st.name?.trim()||!/^\d{4}$/.test(st.zip||'')||!st.city?.trim()){
+    throw new Error('Complète le nom, le NPA et la ville de ton entreprise dans les réglages.');
+  }
+  if(!(tot>0&&tot<=999999999.99))throw new Error('Vérifie le montant de la facture.');
+  const data={
+    amount:round2(tot),currency:'CHF',
+    creditor:{account,name:st.name,...addressParts(st.address),zip:st.zip,city:st.city,country:'CH'},
+    message:'Facture '+(f.number||'')
+  };
+  const {zip,city}=parseCityZip(f.client_city);
+  if(f.client_name?.trim()&&zip&&city){
+    data.debtor={name:f.client_name,...addressParts(f.client_address),zip,city,country:'CH'};
+  }
+  return data;
+}
+function swissPayment(f,tot){
   const data=buildSwissQrBillData(f,tot);
-  const creditor=data.creditor;
-  const debtor=data.debtor;
-  return[
-    'SPC','0200','1',
-    creditor.account,'K',
-    creditor.name,creditor.address,'',creditor.zip,creditor.city,creditor.country,
-    '', '', '', '', '', '', '',
-    Number(tot||0).toFixed(2),'CHF',
-    debtor.name,debtor.address,'',debtor.zip,debtor.city,debtor.country,
-    'NON','','',data.message,'EPD'
-  ].join('\n');
+  const Ctor=window.SwissQRBill?.svg?.SwissQRBill;
+  if(!Ctor)throw new Error('Le module QR est indisponible. Recharge la page et réessaie.');
+  let svg;
+  try{
+    const bill=new Ctor(data,{language:'FR'});
+    svg=bill.element.outerHTML;
+  }catch(e){throw new Error('Vérifie les coordonnées et la longueur des champs de la facture.');}
+  if(!svg||!svg.startsWith('<svg'))throw new Error('Le bulletin QR est indisponible.');
+  return {svg,data};
 }
 function renderSwissQrBill(f,tot){
-  if(!(tot>0)){
-    return `<div class="qr-warning">⚠️ <strong>QR-facture non générée :</strong> le montant total doit être supérieur à 0 CHF.</div>`;
-  }
-  if(!invoiceIban(f)){
-    return `<div class="qr-warning">⚠️ <strong>QR-facture non générée :</strong> aucun IBAN suisse valide trouvé. Ajoute ton IBAN dans les Réglages (ou dans les notes de la facture) pour générer le bulletin de versement.</div>`;
-  }
   try{
-    const lib=window.SwissQRBill||window.swissqrbill;
-    const Ctor=lib&&(lib.SVG||lib.SwissQRBill||lib.default||lib);
-    if(!Ctor)throw new Error('swissqrbill unavailable');
-    const qrData=buildSwissQrBillData(f,tot);
-    let qrBill;
-    try{qrBill=new Ctor(qrData,{language:'FR'});}
-    catch(_){qrBill=new Ctor(qrData);}
-    const element=qrBill.element||qrBill.svg||qrBill;
-    const svg=typeof element==='string'?element:(element&&element.outerHTML);
-    if(!svg)throw new Error('swissqrbill SVG unavailable');
+    const {svg,data}=swissPayment(f,tot);
     return `<div class="swiss-qr-section">
       <div class="swiss-qr-svg">${svg}</div>
-      <div class="swiss-qr-meta">
-        <span>IBAN : <strong>${esc(invoiceIban(f))}</strong></span>
-        <span>Montant : <strong>${tot.toFixed(2)} CHF</strong></span>
-        <span>Échéance : <strong>${fmtDate(f.due_date)}</strong></span>
+      <div class="swiss-qr-meta no-print">
+        <span>IBAN <strong>${esc(data.creditor.account)}</strong></span>
+        <span>Montant <strong>${tot.toFixed(2)} CHF</strong></span>
+        ${!data.debtor?'<span>Le payeur devra compléter ses coordonnées. Pour les inclure, indique le nom, le NPA et la ville du client.</span>':''}
       </div>
     </div>`;
   }catch(e){
-    const payload=buildSwissQrPayload(f,tot);
-    let qrImg='';
-    try{
-      const qr=window.qrcode(0,'M');qr.addData(payload);qr.make();
-      qrImg='<img src="'+qr.createDataURL(3,12)+'" width="110" height="110" style="border-radius:4px;display:block" alt="QR Code"/>';
-    }catch(_){qrImg='';}
-    return `<div class="qr-box">
-      <div style="flex-shrink:0">
-        <div class="qr-title">QR-Facture Suisse</div>
-        ${qrImg}
-      </div>
-      <div class="qr-info">
-        <div class="qr-title">Informations de paiement</div>
-        Émise le ${fmtDate(f.date)}<br>
-        À régler avant le ${fmtDate(f.due_date)}<br>
-        Montant : <strong>${tot.toFixed(2)} CHF</strong><br>
-        IBAN : <strong>${esc(invoiceIban(f))}</strong>
-      </div>
-      <div class="qr-notes">${esc(f.notes||'')}</div>
-    </div>`;
+    let plain=false;
+    try{const account=invoiceIban(f);plain=!!account&&!qrIban(account);}catch{}
+    return `<div class="qr-warning no-print"><strong>Sans bulletin QR.</strong> ${esc(e.message)}
+      ${plain?'<button id="plainPdf" type="button" class="btn-gold-sm" style="display:block;margin-top:10px;white-space:normal">Télécharger sans QR</button>':''}</div>`;
   }
 }
-function drawQrCodeOnPdf(doc,payload,x,y,size){
-  if(!window.qrcode)return false;
-  const qr=window.qrcode(0,'M');
-  qr.addData(payload);
-  qr.make();
-  const count=qr.getModuleCount();
-  const quiet=4;
-  const cell=size/(count+quiet*2);
-  doc.setFillColor(255,255,255);
-  doc.rect(x,y,size,size,'F');
-  doc.setFillColor(0,0,0);
-  for(let r=0;r<count;r++){
-    for(let c=0;c<count;c++){
-      if(qr.isDark(r,c)){
-        doc.rect(x+(c+quiet)*cell,y+(r+quiet)*cell,cell,cell,'F');
-      }
-    }
-  }
-  return true;
+async function qrImage(f,tot){
+  const {svg}=swissPayment(f,tot);
+  const xml=svg.includes('xmlns=')?svg:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+  try{return await svgToPngDataUrl(xml,210,105);}
+  catch(e){throw new Error('Impossible de générer l’image du bulletin QR.');}
 }
+
 function svgToPngDataUrl(svgString,widthMm,heightMm){
   return new Promise((resolve,reject)=>{
     try{
@@ -1082,14 +1116,14 @@ function svgToPngDataUrl(svgString,widthMm,heightMm){
       const blob=new Blob([svgString],{type:'image/svg+xml;charset=utf-8'});
       const url=URL.createObjectURL(blob);
       const img=new Image();
-      img.onload=()=>{
+      img.onload=()=>{try{
         const c=document.createElement('canvas');
         c.width=W;c.height=H;
         const ctx=c.getContext('2d');
         ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
         ctx.drawImage(img,0,0,W,H);
-        URL.revokeObjectURL(url);
         resolve(c.toDataURL('image/png'));
+        }catch(e){reject(e);}finally{URL.revokeObjectURL(url);}
       };
       img.onerror=(e)=>{URL.revokeObjectURL(url);reject(e);};
       img.src=url;
@@ -1097,28 +1131,10 @@ function svgToPngDataUrl(svgString,widthMm,heightMm){
   });
 }
 
-async function addSwissQrBillToPdf(doc,f,tot){
-  try{
-    const lib=window.SwissQRBill||window.swissqrbill;
-    const Ctor=lib&&(lib.SVG||lib.SwissQRBill||lib.default||lib);
-    if(!Ctor)return false;
-    const data=buildSwissQrBillData(f,tot);
-    let qrBill;
-    try{qrBill=new Ctor(data,{language:'FR'});}
-    catch(_){qrBill=new Ctor(data);}
-    const el=qrBill.element||qrBill.svg||qrBill;
-    let svg=typeof el==='string'?el:(el&&el.outerHTML);
-    if(!svg)return false;
-    if(!/xmlns=/.test(svg))svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
-    if(!/\swidth=/.test(svg))svg=svg.replace('<svg','<svg width="210mm" height="105mm" viewBox="0 0 210 105"');
-    const png=await svgToPngDataUrl(svg,210,105);
-    doc.addPage();
-    doc.addImage(png,'PNG',0,0,210,105);
-    return true;
-  }catch(e){console.warn('Swiss QR Bill PDF failed',e);return false;}
-}
+async function generateInvoicePDF(f,sub,vt,tot,options={}){
+  if(!window.jspdf?.jsPDF)throw new Error('PDF indisponible. Recharge la page et réessaie.');
+  const paymentImage=(!options.sample&&!options.omitQr&&invoiceIban(f))?await qrImage(f,tot):null;
 
-async function generateInvoicePDF(f,sub,vt,tot){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});
   const W=210,M=20;
@@ -1129,7 +1145,11 @@ async function generateInvoicePDF(f,sub,vt,tot){
   doc.setTextColor(11,11,12);
   doc.setFont('helvetica','bold');
   doc.setFontSize(24);
-  doc.text('FACTURE',M,24);
+  doc.text(options.sample?'FACTURE EXEMPLE':'FACTURE',M,24);
+  if(options.sample){
+    doc.setFontSize(10);
+    doc.text('NE PAS PAYER',W-M,12,{align:'right'});
+  }
   doc.setFontSize(11);
   doc.setFont('helvetica','normal');
   doc.text('N° '+(f.number||''),M,32);
@@ -1139,25 +1159,32 @@ async function generateInvoicePDF(f,sub,vt,tot){
 
   let y=50;
 
-  // ── Client block ──────────────────────────────────────
-  doc.setFillColor(245,245,245);
-  doc.rect(M,y-4,W-2*M,30,'F');
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica','bold');
-  doc.setTextColor(140,140,140);
-  doc.text('CLIENT',M+4,y+1);
-  doc.setFontSize(11);
-  doc.setFont('helvetica','bold');
-  doc.setTextColor(11,11,12);
-  doc.text(f.client_name||'',M+4,y+8);
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(9);
-  doc.setTextColor(70,70,70);
-  let cy=y+14;
-  if(f.client_address){doc.text(f.client_address,M+4,cy);cy+=5;}
-  if(f.client_city){doc.text(f.client_city,M+4,cy);cy+=5;}
-  if(f.client_vat){doc.text('N° TVA : '+f.client_vat,M+4,cy);}
-  y+=38;
+  // Addresses in the actual download, including invoices without a QR section.
+  const org=options.sample?{name:'Studio Exemple',address:'Rue Exemple 7',zip:'1201',city:'Genève',vat:''}:loadSettings();
+  const asLines=(s,width=74)=>s?doc.splitTextToSize(String(s),width):[];
+  const party=(name,street,locality,vat)=>{
+    doc.setFont('helvetica','bold');doc.setFontSize(10);
+    const names=asLines(name);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);
+    const details=[...asLines(street),...asLines(locality),...asLines(vat?'N° TVA '+vat:'')];
+    return {names,details,count:names.length+details.length};
+  };
+  const sender=party(org.name,org.address,[org.zip,org.city].filter(Boolean).join(' '),org.vat);
+  const recipient=party(f.client_name,f.client_address,f.client_city,f.client_vat);
+  const height=Math.max(31,14+5*Math.max(sender.count,recipient.count));
+  if(height>172)throw new Error('Les coordonnées sont trop longues pour la page. Vérifie le nom et l’adresse.');
+  doc.setFillColor(246,245,241);
+  doc.rect(M,y-4,W-2*M,height,'F');
+  for(const [x,caption,group] of [[M+4,'ÉMETTEUR',sender],[M+90,'CLIENT',recipient]]){
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(110,90,45);
+    doc.text(caption,x,y+2);
+    doc.setFontSize(10);doc.setTextColor(11,11,12);
+    let row=y+9;
+    for(const line of group.names){doc.text(line,x,row);row+=5;}
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(56,56,56);
+    for(const line of group.details){doc.text(line,x,row);row+=5;}
+  }
+  y+=height+5;
 
   // ── Table header ─────────────────────────────────────
   doc.setFillColor(11,11,12);
@@ -1176,6 +1203,7 @@ async function generateInvoicePDF(f,sub,vt,tot){
     doc.setFont('helvetica','normal');
     doc.setFontSize(9);
     const descLines=doc.splitTextToSize(item.desc||'',100);
+    if(descLines.length>50)throw new Error('Description trop longue. Répartis le texte sur plusieurs lignes de prestation.');
     const rh=Math.max(8,descLines.length*4.5+3.5);
     if(y+rh>262){doc.addPage();y=20;}
     if(i%2===1){doc.setFillColor(250,250,250);doc.rect(M,y,W-2*M,rh,'F');}
@@ -1220,6 +1248,7 @@ async function generateInvoicePDF(f,sub,vt,tot){
 
   // ── Notes ────────────────────────────────────────────
   if(f.notes&&f.notes.trim()){
+    if(y>250){doc.addPage();y=20;}
     doc.setFont('helvetica','bold');
     doc.setFontSize(9);
     doc.setTextColor(11,11,12);
@@ -1231,25 +1260,40 @@ async function generateInvoicePDF(f,sub,vt,tot){
     lines.forEach(line=>{if(y>262){doc.addPage();y=20;}doc.text(line,M,y);y+=5;});
   }
 
-  // ── Mention QR-facture (le bulletin officiel est en page 2) ──
-  if(y>250)y=250;
-  doc.setFont('helvetica','italic');
-  doc.setFontSize(9);
-  doc.setTextColor(120,120,120);
-  if(invoiceIban(f))doc.text('Bulletin de versement Swiss QR Bill en page suivante.',W/2,y+8,{align:'center'});
-
-  // ── Footer ────────────────────────────────────────────
+  // Reserve space for the footer, and only announce a payment section that exists.
+  if(y>259){doc.addPage();y=20;}
+  if(paymentImage){
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(75,75,75);
+    doc.text('Le bulletin QR figure sur la dernière page.',M,y+5);
+  }
   doc.setFillColor(245,245,245);
   doc.rect(0,278,W,19,'F');
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(8);
-  doc.setTextColor(160,160,160);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(96,96,96);
   doc.text('Généré avec FacturaPro · facturapro.ch',W/2,287,{align:'center'});
-
-  const qrAdded=invoiceIban(f)?await addSwissQrBillToPdf(doc,f,tot):false;
-  if(!qrAdded){/* pas de bulletin : IBAN manquant ou invalide */}
-
+  if(paymentImage){
+    doc.addPage();
+    doc.addImage(paymentImage,'PNG',0,doc.internal.pageSize.getHeight()-105,210,105);
+  }
   return doc.output('blob');
+}
+
+async function samplePdf(){
+  const btn=document.getElementById('downloadDemo');
+  const amount=document.getElementById('demoAmount');
+  if(!amount||amount.getAttribute('aria-invalid')==='true'){amount?.focus();return;}
+  const price=Number(amount.value.trim().replace(',','.'));
+  const f={number:'EXEMPLE-042',date:localISODate(),due_date:localISODate(new Date(Date.now()+30*864e5)),
+    client_name:'Client fictif',client_address:'Rue Exemple 3',client_city:'1000 Lausanne',
+    vat_rate:Number(document.getElementById('demoRate').value),
+    items:[{desc:document.getElementById('demoService').textContent,qty:1,price}],
+    notes:'Document de démonstration sans valeur de paiement.'};
+  btn.disabled=true;
+  try{
+    const {sub,vt,tot}=calcTotals(f);
+    const pdf=await generateInvoicePDF(f,sub,vt,tot,{sample:true});
+    downloadPdfBlob(pdf,'Exemple-FacturaPro.pdf');
+  }catch(e){toast(e.message||'PDF indisponible. Réessaie dans un instant.');}
+  finally{btn.disabled=false;}
 }
 
 function fmtDate(d){
@@ -1348,6 +1392,7 @@ function renderLanding(){
           ${T('exampleJobs').map((x,i)=>`<button type="button" data-job="${i}" aria-pressed="${i===0}">${x}</button>`).join('')}
         </div>
         <p id="demoHelp">${T('demoHint')}</p>
+        <button type="button" class="btn-sm btn-outline fp-wide" style="margin-top:12px" id="downloadDemo">${T('sampleLabel')}</button>
       </section>
     </div>
   </section>
@@ -1407,6 +1452,7 @@ function bindExample(){
     const raw=amount.value.trim().replace(',','.');
     const ok=/^\d{1,7}(?:\.\d{0,2})?$/.test(raw)&&Number(raw)>0;
     amount.setAttribute('aria-invalid',String(!ok));
+    el('downloadDemo').disabled=!ok;
     el('demoHelp').textContent=T(ok?'demoHint':'demoError');
     const totals=calcTotals({items:[{qty:1,price:Number(raw)}],vat_rate:rate.value});
     el('demoTax').textContent=ok?fmtCHF(totals.vt)+' CHF':'—';
@@ -1443,6 +1489,10 @@ function renderAuth(){
     ${renderPlanSummary()}
     <div id="authStatus" class="msg" role="status">${esc(sb?state.msg:T('serviceError'))}</div>
 
+    <div id="confirmHelp" class="fp-choice" hidden>
+      <p>${T('mailHelp')}</p>
+      <button id="resendConfirmation" type="button" class="fp-link">${T('resend')}</button>
+    </div>
     <button id="googleSignIn" style="width:100%;padding:13px;background:#fff;color:#1f1f1f;border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s">
       <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09 0-.73.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
       ${T('google')}
@@ -1581,8 +1631,8 @@ function renderDashboard(){
 
   const settingsWarn=!isValidIban(company().iban)?`
     <div style="background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.35);border-radius:11px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--gl);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-      <span>⚠️ Ton IBAN n'est pas encore renseigné : la QR-facture ne peut pas être générée.</span>
-      <button class="btn-gold-sm" id="goSettingsWarn">Ajouter mon IBAN</button>
+      <span>${canRestoreSettings()?'Tes réglages sont désormais séparés par compte. Confirme tes coordonnées avec ton ancien IBAN avant de facturer.':'Renseigne ton entreprise et ton IBAN pour ajouter un bulletin QR à tes factures.'}</span>
+      <button class="btn-gold-sm" id="goSettingsWarn">Configurer mon entreprise</button>
     </div>`:'';
 
   return `<nav class="nav">
@@ -1632,7 +1682,9 @@ function renderSettings(){
   <div class="editor">
     <div class="card">
       <div class="card-title">Mon entreprise</div>
-      <p style="font-size:13px;color:var(--m2);line-height:1.6;margin-bottom:18px">Ces coordonnées apparaissent sur tes factures et sur le bulletin QR. Elles sont enregistrées sur cet appareil.</p>
+      <p style="font-size:13px;color:var(--m2);line-height:1.6;margin-bottom:18px">Ces coordonnées apparaissent sur tes factures et sur le bulletin QR. Elles restent dans ce navigateur, pour ce compte uniquement.</p>
+      ${canRestoreSettings()?`<div class="fp-choice" style="padding:14px;margin-bottom:18px;font-size:13px">Tu utilisais déjà FacturaPro sur cet appareil ? Saisis ton ancien IBAN dans le champ ci-dessous pour retrouver tes coordonnées. Vérifie-les avant d’enregistrer.
+        <button type="button" class="btn-sm btn-outline" id="restoreCompany" style="margin-top:8px">Retrouver mes coordonnées</button></div>`:''}
       <div class="g2">
         <div class="field"><label>Nom de l'entreprise</label><input id="s_name" value="${esc(st.name||'')}" placeholder="Ex : Kallaba Rénovation" autocomplete="organization"/></div>
         <div class="field"><label>Adresse</label><input id="s_address" value="${esc(st.address||'')}" placeholder="Rue et numéro" autocomplete="street-address"/></div>
@@ -1820,6 +1872,7 @@ function renderInvoiceDoc(f,sub,vt,tot){
         </div>
       </div>
 
+      ${f.notes?`<div style="margin-top:16px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(f.notes)}</div>`:''}
       ${renderSwissQrBill(f,tot)}
     </div>
     <div class="inv-footer">Merci de votre confiance</div>
@@ -1928,6 +1981,8 @@ function bindEvents(){
 
   // ---- LANDING PAGE ----
   bindExample();
+  const demoPdf=document.getElementById('downloadDemo');
+  if(demoPdf)demoPdf.onclick=samplePdf;
   const lpLogo=document.getElementById('lpLogo');
   if(lpLogo)lpLogo.onclick=()=>window.scrollTo(0,0);
   function entry(id,mode,plan){
@@ -1965,6 +2020,17 @@ function bindEvents(){
   const authBtn=document.getElementById('authBtn');
   const authForm=document.getElementById('authForm');
   const notice=document.getElementById('authStatus');
+  const retryMail=document.getElementById('resendConfirmation');
+  if(retryMail)retryMail.onclick=async()=>{
+    const email=document.getElementById('email');
+    if(!email.validity.valid){notice.textContent=T('invalidEmail');return;}
+    retryMail.disabled=true;
+    try{
+      const {error}=await sb.auth.resend({type:'signup',email:email.value.trim()});
+      notice.textContent=error?(error.status===429?T('slowDown'):T('serviceError')):T('resendOk');
+    }catch{notice.textContent=T('serviceError');}
+    finally{setTimeout(()=>{retryMail.disabled=false;},60000);}
+  };
   if(authForm)authForm.onsubmit=async event=>{
     event.preventDefault();
     if(authBtn.disabled)return;
@@ -1986,10 +2052,12 @@ function bindEvents(){
         state.msg=T('accountCreated');
         state.authMode='login';render();
         document.getElementById('email').value=email;
+        document.getElementById('confirmHelp').hidden=false;
       }else{
         notice.textContent=T('serviceError');
       }
     }catch(e){
+      if(e.code==='email_not_confirmed')document.getElementById('confirmHelp').hidden=false;
       const known={invalid_credentials:'invalidLogin',email_not_confirmed:'emailPending',email_address_invalid:'invalidEmail'};
       notice.textContent=known[e.code]?T(known[e.code]):e.message||T('serviceError');
     }finally{authBtn.disabled=false;}
@@ -1998,7 +2066,11 @@ function bindEvents(){
   if(stayFree)stayFree.onclick=()=>{clearUpgradeIntent();stayFree.closest('.fp-choice').remove();};
 
   const toggleAuth=document.getElementById('toggleAuth');
-  if(toggleAuth) toggleAuth.onclick=()=>{state.authMode=state.authMode==='login'?'signup':'login';state.msg='';render();};
+  if(toggleAuth)toggleAuth.onclick=()=>{
+    const email=document.getElementById('email').value;
+    state.authMode=state.authMode==='login'?'signup':'login';state.msg='';render();
+    document.getElementById('email').value=email;
+  };
 
   // ---- GOOGLE SIGN IN ----
   const googleSignIn=document.getElementById('googleSignIn');
@@ -2170,19 +2242,37 @@ function bindEvents(){
     if(!ibanInput||!ibanFeedback)return;
     const v=ibanInput.value.trim();
     if(!v){ibanFeedback.innerHTML='<span style="color:var(--m2)">Sans IBAN, le bulletin QR ne sera pas généré.</span>';return;}
+    if(qrIban(v)&&isValidIban(v)){
+      ibanFeedback.textContent='Un QR-IBAN nécessite une référence QR. Utilise un IBAN suisse standard.';return;
+    }
     ibanFeedback.innerHTML=isValidIban(v)
-      ? '<span style="color:#7dd87d">✓ IBAN valide, la QR-facture sera générée.</span>'
+      ? '<span style="color:#7dd87d">✓ Format IBAN valide. Vérifie le titulaire et l’adresse de ton entreprise.</span>'
       : '<span style="color:#ff8080">⚠️ IBAN invalide : vérifie les chiffres (format CH + 19 caractères).</span>';
   }
   if(ibanInput){ibanInput.oninput=checkIbanFeedback;checkIbanFeedback();}
+  const restoreCompany=document.getElementById('restoreCompany');
+  if(restoreCompany)restoreCompany.onclick=()=>{
+    const old=previousCompany(ibanInput.value);
+    if(!old){ibanInput.focus();toast('Vérifie ton ancien IBAN ou saisis tes coordonnées manuellement.');return;}
+    for(const k of ['name','address','zip','city','vat']){
+      const field=document.getElementById('s_'+k);
+      if(!field.value.trim())field.value=old[k]||'';
+    }
+    checkIbanFeedback();
+    toast('Vérifie les coordonnées retrouvées puis enregistre-les.');
+  };
   const settingsSave=document.getElementById('settingsSave');
   if(settingsSave) settingsSave.onclick=()=>{
     const g=id=>document.getElementById(id).value.trim();
     const iban=g('s_iban').replace(/\s/g,'').toUpperCase();
     if(iban&&!isValidIban(iban)){toast('⚠️ IBAN invalide, vérifie les chiffres');return;}
+    if(iban&&qrIban(iban)){toast('Utilise ton IBAN suisse standard pour une facture sans référence QR.',7000);return;}
+    if(iban&&(!g('s_name')||!g('s_city')||!g('s_zip'))){toast('Renseigne le nom, le NPA et la ville pour le bulletin QR.',7000);return;}
     const zip=g('s_zip');
     if(zip&&!/^\d{4}$/.test(zip)){toast('⚠️ NPA invalide (4 chiffres)');return;}
-    saveSettings({name:g('s_name'),address:g('s_address'),zip:g('s_zip'),city:g('s_city'),iban:iban,vat:g('s_vat')});
+    if(!saveSettings({name:g('s_name'),address:g('s_address'),zip:g('s_zip'),city:g('s_city'),iban:iban,vat:g('s_vat')})){
+      toast('Enregistrement impossible. Vérifie que le stockage du navigateur est autorisé.',7000);return;
+    }
     state.page='dashboard';render();
     toast('✓ Réglages enregistrés');
   };
@@ -2324,7 +2414,9 @@ function bindEditorEvents(){
   const printInv=document.getElementById('printInv');
   if(printInv) printInv.onclick=()=>window.print();
   const downloadPdfInv=document.getElementById('downloadPdfInv');
-  if(downloadPdfInv) downloadPdfInv.onclick=downloadCurrentInvoicePdf;
+  if(downloadPdfInv)downloadPdfInv.onclick=()=>downloadCurrentInvoicePdf();
+  const plainPdf=document.getElementById('plainPdf');
+  if(plainPdf)plainPdf.onclick=()=>downloadCurrentInvoicePdf(true);
 
   const addItem=document.getElementById('addItem');
   if(addItem) addItem.onclick=()=>{syncFormFromDOM();state.form.items.push({desc:'',qty:1,price:0});render();};
@@ -2586,18 +2678,20 @@ function downloadPdfBlob(pdfBlob,fname){
   setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(blobUrl);},1000);
 }
 
-async function downloadInvoicePdf(f,sub,vt,tot){
-  const pdfBlob=await generateInvoicePDF(f,sub,vt,tot);
-  const fname='Facture-'+(f.number||'').replace(/[\/\\]/g,'-')+'.pdf';
+async function downloadInvoicePdf(f,sub,vt,tot,omitQr=false){
+  const pdfBlob=await generateInvoicePDF(f,sub,vt,tot,{omitQr});
+  const fname=(omitQr?'Facture-sans-QR-':'Facture-')+(f.number||'').replace(/[\/\\]/g,'-')+'.pdf';
   downloadPdfBlob(pdfBlob,fname);
 }
 
-async function downloadCurrentInvoicePdf(){
+async function downloadCurrentInvoicePdf(omitQr=false){
   syncFormFromDOM();
   const f=state.form;
   if(!f.client_name||!f.client_name.trim()){toast('⚠️ Le nom du client est requis');return;}
   const{sub,vt,tot}=calcTotals(f);
-  await downloadInvoicePdf(f,sub,vt,tot);
+  if(!(tot>0)){toast('Le montant doit être supérieur à zéro.');return;}
+  try{await downloadInvoicePdf(f,sub,vt,tot,omitQr);}
+  catch(e){toast(e.message||'Erreur PDF. Réessaie.',7000);}
 }
 
 async function saveAndSendInvoiceByEmail(){
@@ -2611,15 +2705,16 @@ async function saveAndSendInvoiceByEmail(){
   if(!isNew&&state.plan!=='solo'){state.showLimitModal=true;state.page='dashboard';render();return;}
   const{sub,vt,tot}=calcTotals(f);
   if(!(tot>0)){toast('⚠️ Le total doit être supérieur à 0 CHF');return;}
+  if(f.due_date<f.date){toast('L’échéance doit suivre la date de facture.');return;}
+  if(state.invoices.some(i=>String(i.number||'').trim().toLowerCase()===String(f.number||'').trim().toLowerCase()&&String(i.id)!==String(state.currentInvoice?.id))){toast('Ce numéro de facture existe déjà.');return;}
   const payload=buildInvoicePayload(f,sub,vt,tot);
   try{
     state.saving=true;render();
+    // Generate first. Failed QR/PDF generation must not consume a free invoice.
+    const pdfBlob=await generateInvoicePDF(f,sub,vt,tot);
     await persistInvoicePayload(payload);
     await loadInvoices();
     state.saving=false;
-
-    // Génère le PDF comme Blob puis l'enveloppe dans un File
-    const pdfBlob=await generateInvoicePDF(f,sub,vt,tot);
     const fname='Facture-'+(f.number||'').replace(/[\/\\]/g,'-')+'.pdf';
     let pdfFile=null;
     try{pdfFile=new File([pdfBlob],fname,{type:'application/pdf'});}catch(_){pdfFile=null;}
@@ -2656,8 +2751,8 @@ async function saveAndSendInvoiceByEmail(){
     if(!shared){
       // 🖥️ Fallback desktop : télécharge le PDF + ouvre mailto pour pré-remplir le mail
       downloadPdfBlob(pdfBlob,fname);
-      const bodyWithNote=bodyText+'\n\n(Le PDF '+fname+' vient d\'être téléchargé. Merci de l\'attacher à ce mail avant l\'envoi.)';
-      const mailto='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(bodyWithNote);
+      toast('Le PDF a été téléchargé. Joins-le au message avant l’envoi.',8500);
+      const mailto='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(bodyText);
       setTimeout(function(){window.location.href=mailto;},300);
     }
 
