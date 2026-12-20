@@ -1418,6 +1418,7 @@ function renderLanding(){
         </div>
         <p id="demoHelp">${T('demoHint')}</p>
         <button type="button" class="btn-sm btn-outline fp-wide" style="margin-top:12px" id="downloadDemo">${T('sampleLabel')}</button>
+        ${state.lang==='fr'?'<p style="margin:14px 0 0"><a class="fp-link" href="/modele-facture-suisse.html">Voir les modèles par métier →</a></p>':''}
       </section>
     </div>
   </section>
@@ -1460,6 +1461,7 @@ function renderLanding(){
   <footer class="lp-footer">
     FacturaPro © 2026 &nbsp;·&nbsp; <a href="mailto:contact@facturapro.ch">contact@facturapro.ch</a>
     <div class="lp-footer-links">
+      <a class="lp-footer-link" href="/modele-facture-suisse.html" lang="fr">Modèle de facture suisse</a>
       <a class="lp-footer-link" href="/calculateur-tva-suisse.html" lang="fr">Calculateur de TVA suisse</a>
       <button class="lp-footer-link" id="openCgu">${T('cguLink')}</button>
       <button class="lp-footer-link" id="openMentions">${T('mentionsLink')}</button>
@@ -1497,7 +1499,38 @@ function bindExample(){
     requestAnimationFrame(()=>{if(target.isConnected)target.scrollIntoView();});
   }
 }
+// Only a preset identifier and a rate are kept, never real billing or customer details.
+const invoiceModels={"peinture":{"name":"Peinture","work":"Rafraîchissement d’une pièce","items":[{"desc":"Protection du sol et préparation (forfait)","qty":1,"price":95},{"desc":"Peinture des murs (m²)","qty":24,"price":22}]},"nettoyage":{"name":"Nettoyage","work":"Entretien de bureaux","items":[{"desc":"Entretien des locaux (heures)","qty":4,"price":55},{"desc":"Produits et consommables (forfait)","qty":1,"price":20}]},"conseil":{"name":"Conseil","work":"Accompagnement d’une PME","items":[{"desc":"Atelier de cadrage (heures)","qty":2,"price":140},{"desc":"Rédaction de la synthèse (heures)","qty":1.5,"price":120}]}};
+const modelKey='fp_invoice_model_v1';
+const initialModelParams=new URLSearchParams(location.search);
+function cleanModel(data){
+  return data && typeof data.name==='string' && Object.hasOwn(invoiceModels,data.name) &&
+    ['0','81'].includes(data.rate) && Number.isFinite(data.until) &&
+    Date.now()<data.until && data.until<=Date.now()+1800000 ? data : null;
+}
+function readModel(){
+  const fromLink=cleanModel({name:initialModelParams.get('modele'),rate:initialModelParams.get('taux'),until:Date.now()+1800000});
+  if(fromLink){
+    try{localStorage.setItem(modelKey,JSON.stringify(fromLink))}catch{}
+    return fromLink;
+  }
+  try{return cleanModel(JSON.parse(localStorage.getItem(modelKey)));}catch{return null;}
+}
+let pickedModel=readModel();
+function dropModel(){
+  pickedModel=null;
+  try{localStorage.removeItem(modelKey);}catch{}
+}
+function modelNote(){
+  if(!cleanModel(pickedModel))return '';
+  const model=invoiceModels[pickedModel.name];
+  return `<div class="fp-choice"><strong>Modèle · ${model.name}</strong>${model.work} · ${pickedModel.rate==='81'?'TVA 8,1 %':'Sans TVA facturée'}
+    <div style="margin-top:6px">Configure ton entreprise avant d’ouvrir le modèle. Vérifie les prix et le taux avant d’enregistrer.</div>
+    <button type="button" class="btn-gold-sm" id="useTemplate">Ouvrir le modèle</button>
+    <button type="button" class="fp-link" id="dismissTemplate">Ignorer</button></div>`;
+}
 function renderPlanSummary(){
+  if(!state.upgradeIntent&&cleanModel(pickedModel))return `<p class="fp-choice"><strong>Modèle · ${invoiceModels[pickedModel.name].name}</strong>Connecte-toi ou crée un compte pour retrouver ce modèle dans ton tableau de bord. Aucun paiement automatique.</p>`;
   if(!state.upgradeIntent)return state.authMode==='signup'?`<p class="fp-choice">${T('heroNote')}</p>`:'';
   return `<div class="fp-choice"><strong>Solo · ${state.upgradeIntent==='annual'?annualText():T('payMonthly')}</strong>
   <div>${T('afterAuth')}</div>
@@ -1676,6 +1709,7 @@ function renderDashboard(){
     ${intentBanner}
     ${!state.planChecked?`<p class="fp-choice">${T('retryPlan')}</p>`:intentBanner?'':quotaBanner}
     ${settingsWarn}
+    ${modelNote()}
     ${stats}
     ${state.invoices.length===0
       ? `<div class="empty">
@@ -2031,7 +2065,7 @@ function bindEvents(){
 
   // Back to landing from auth
   const backToLanding=document.getElementById('backToLanding');
-  if(backToLanding) backToLanding.onclick=()=>{clearUpgradeIntent();state.page='landing';render();};
+  if(backToLanding) backToLanding.onclick=()=>{dropModel();clearUpgradeIntent();state.page='landing';render();};
 
   // Logo -> dashboard
   const logo=document.getElementById('goHome');
@@ -2180,6 +2214,17 @@ function bindEvents(){
     if(state.session)leaveAccount();
   };
 
+  const ignoreTemplate=document.getElementById('dismissTemplate');
+  if(ignoreTemplate)ignoreTemplate.onclick=()=>{dropModel();render();};
+  const useTemplate=document.getElementById('useTemplate');
+  if(useTemplate)useTemplate.onclick=()=>{
+    if(!cleanModel(pickedModel)){dropModel();render();toast('Rouvre ton modèle depuis la page des exemples.');return;}
+    if(!canCreateInvoice()){state.showLimitModal=true;render();return;}
+    const model=invoiceModels[pickedModel.name];
+    state.form={...newInvoice(),vat_rate:pickedModel.rate==='81'?8.1:0,items:model.items.map(x=>({...x}))};
+    state.currentInvoice=null;state.editorTab='edit';state.saving=false;state.page='editor';
+    dropModel();render();toast('Vérifie les prestations, les montants et la TVA de cet exemple.',6000);
+  };
   const newInv=document.getElementById('newInv');
   if(newInv) newInv.onclick=()=>{
     if(!canCreateInvoice()){state.showLimitModal=true;render();return;}
@@ -2836,6 +2881,7 @@ async function enterAccount(session){
   return job.promise;
 }
 function leaveAccount(){
+  dropModel();
   accountLoad=null;stopPlanPolling();clearUpgradeIntent();
   state.session=null;state.planChecked=false;state.plan='free';state.page='landing';
   state.invoices=[];state.currentInvoice=null;state.form=null;state.showLimitModal=false;
@@ -2846,12 +2892,23 @@ function leaveAccount(){
   if(!sb){state.page='landing';render();return;}
   try{
     const isRecovery=(location.hash||'').includes('type=recovery');
+    const arrivedFromModel=!isRecovery&&initialModelParams.has('modele')&&cleanModel(pickedModel);
+    if(arrivedFromModel){
+      clearUpgradeIntent();
+      try{
+        const url=new URL(location.href);
+        url.searchParams.delete('modele');url.searchParams.delete('taux');
+        history.replaceState(history.state,'',url);
+      }catch{}
+    }
     const {data}=await sb.auth.getSession();
     if(isRecovery){
       state.session=data?.session||null;
       state.page='reset';render();
     }else if(data?.session){
       await enterAccount(data.session);
+    }else if(arrivedFromModel){
+      state.authMode='signup';state.page='auth';render();
     }else{
       state.page='landing';render();
     }
